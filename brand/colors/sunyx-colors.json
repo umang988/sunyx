@@ -1,0 +1,8 @@
+{
+  "ink": "#0B0C12",
+  "chalk": "#ECEAE4",
+  "coal": "#12131A",
+  "paper": "#F6F4EE",
+  "rgbOnDark": ["#FF3355", "#FFB020", "#2EE57A", "#19C8F0", "#3D5BFF"],
+  "rgbOnLight": ["#E11D48", "#E08A00", "#16A34A", "#0891B2", "#3B4CF0"]
+}

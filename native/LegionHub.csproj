@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sunyx (called Legion Hub until 2026-12-06): a .NET 10 app that shows its pages (renderer/, built into the exe) with WebView2
+       and answers them itself, without Node or PowerShell polling. It replaced the earlier Electron app.
+       Published as one framework-dependent exe; it uses the .NET 10 Desktop Runtime. build.cmd builds it. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>LegionHub</AssemblyName>
+    <RootNamespace>LegionHub</RootNamespace>
+    <Product>Sunyx</Product>
+    <AssemblyTitle>Sunyx</AssemblyTitle>
+    <Version>2.0.0</Version>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- Memory and start-up: no ICU data, a workstation GC without the background thread,
+         and code compiled ahead of time so the window opens without waiting for the JIT. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- WebView2's small loader DLL is unpacked from the exe once, on first start. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="System.Management" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!-- The pages: the renderer folder as it is, served to WebView2 from inside the exe
+       (Web/Host.cs), plus the script that gives them window.lh. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\renderer\**\*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Web\bridge.js" LogicalName="bridge.js" />
+    <!-- The game overlay (overlay/), copied out to its own folder when it is first started. -->
+    <EmbeddedResource Include="..\overlay\bin\LegionOverlay.exe" LogicalName="overlay/LegionOverlay.exe" Condition="Exists('..\overlay\bin\LegionOverlay.exe')" />
+  </ItemGroup>
+
+</Project>

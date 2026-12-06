@@ -1,0 +1,190 @@
+/* =====================================================================
+   The power deck (Power & performance page). One flat plate, 980 x 470,
+   tilted as a whole like the other scenes; things rise from it along Z.
+   Energy runs along the left: charger, lead, laptop, battery. The sliders
+   stand on the right, the session keys along the front.
+   Colour is the mode, the way the laptop's own power light shows it: blue
+   quiet, white balanced, red performance. --mode is the thermal mode and
+   --win the Windows power mode; power.js sets both on the stage.
+   Amber is kept for the three keys that close your apps.
+   Nothing that holds 3D children may take opacity, filter or a mask.
+   ===================================================================== */
+.pd-stage { --mode: #fff; --win: #fff; --bright: 1; position: relative; height: clamp(470px, 60vh, 700px); border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0;
+  overflow: hidden; perspective: 1700px; perspective-origin: 50% 30%; cursor: grab; touch-action: none;
+  background: radial-gradient(ellipse 70% 62% at 50% 48%, color-mix(in srgb, var(--mode) 7%, #161a28), #0a0c12 76%); }
+.pd-stage.grabbing { cursor: grabbing; }
+.pd-stage.panning { cursor: move; }
+/* power.js sets --zoom, --tx and --ty so the whole deck stays in the frame; its sums assume this transform and this perspective */
+.pd { --rx: 52deg; --rz: -8deg; --zoom: .8; --tx: 0px; --ty: 0px; position: absolute; left: 50%; top: 50%; width: 980px; height: 470px; margin: -235px 0 0 -490px; transform-style: preserve-3d;
+  transform: translate(var(--tx), var(--ty)) scale3d(var(--zoom), var(--zoom), var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz)); }
+.pd-stage.live .pd { transition: transform .3s ease-out; }
+.pd-stage.grabbing .pd, .pd-stage.panning .pd { transition: none; }
+.pd > *, .pd .nb-top > *, .pd-row > *, .pd-fader > *, .pf-cap > *, .pd-fan > *, .pd-key > *, .pk-cap > * { position: absolute; }
+.pd-floor { inset: -30px -64px -44px; border-radius: 34px; pointer-events: none;
+  background: linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / 100% 26px, linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / 26px 100%;
+  -webkit-mask: radial-gradient(ellipse 62% 72% at 50% 50%, #000 34%, transparent 100%); }
+.pd .nw-tag { font-size: 14px; transition: color .3s; }
+.pd .nw-tag small { font-size: 13px; }
+.pt-charger { left: 46px; top: 152px; --pc: var(--text); }
+.pt-batt { left: 46px; top: 298px; --pc: var(--c-bat); }
+
+/* ---- the laptop: the dashboard's chassis at 70%, standing on the plate ---- */
+.pd .laptop { position: absolute; left: 250px; top: 70px; margin: 0; transform-origin: 0 0; transform: translateZ(14px) scale3d(.7, .7, .7); transition: none; }
+.pd .underglow { transform: translateZ(-19px); opacity: .32; transition: opacity .3s; }
+.pd .pwr { --ring: var(--mode); }
+.pd .kb-row i { transition: box-shadow .25s; }
+.pd .lid { cursor: pointer; }
+.pd .screen { gap: 0; padding: 18px 36px; filter: brightness(calc(.38 + var(--bright) * .62)); transition: filter .2s, background .25s; }
+.pd-scr { display: flex; flex-direction: column; }
+.pd-scr-cap { font: 500 15px/1.3 var(--display); color: #aab3cc; }
+.pd-scr-word { margin: 2px 0 8px; font: 700 56px/1.05 var(--display); letter-spacing: 1px; color: var(--mode); text-shadow: 0 0 24px color-mix(in srgb, var(--mode) 55%, transparent); transition: color .25s; }
+.pd-scr-line { margin-bottom: 16px; font: 500 17px/1.3 var(--display); color: #c5cde3; }
+.pd-scr-over { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; font: 600 21px var(--display); letter-spacing: .5px; color: #dfe5f5; }
+.pd-scr-over svg { width: 70px; height: 70px; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The laptop acts out the session key you point at. data-act is that key. */
+.pd[data-act] .pd-scr { visibility: hidden; }
+:is(.pd[data-act=lock], .pd[data-act=signout], .pd[data-act=restart]) .pd-scr-over { display: grid; }
+.pd[data-act=restart] .pd-scr-over svg { animation: sp 1.1s linear infinite; }
+:is(.pd[data-act=screenoff], .pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .screen { background: #030407; }
+/* asleep or off: every light goes out. Asleep, the power light keeps breathing. */
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .kb-row i { box-shadow: inset 0 0 0 1px #1c1f29; background-image: none; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .underglow { opacity: 0; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .s-front::after { background: #171a21; box-shadow: none; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .rl { background: #171a21; filter: none; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .rl-mid { background: #171a21; box-shadow: none; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .lid-word { filter: none; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .lid-word g { fill: #33363f; }
+:is(.pd[data-act=sleep], .pd[data-act=hibernate], .pd[data-act=shutdown]) .pd-fan .blades { animation-play-state: paused; }
+.pd[data-act=sleep] .pwr-ring { animation: pd-breathe 2.2s ease-in-out infinite; }
+:is(.pd[data-act=hibernate], .pd[data-act=shutdown]) .pwr { --ring: #2a2e3a; }
+@keyframes pd-breathe { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+/* ---- charger, its lead, and the battery ---- */
+.pd-charger { left: 46px; top: 84px; width: 96px; height: 58px; }
+.pd-bolt { left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; fill: none; stroke: #4a5268; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .3s, filter .3s; }
+.pd.ac .pd-bolt { stroke: #fff; filter: drop-shadow(0 0 5px #fffc); }
+.pd-led { right: 8px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: #2a2f3c; transition: background .3s, box-shadow .3s; }
+.pd.ac .pd-led { background: var(--ok); box-shadow: 0 0 7px 1px var(--ok); }
+.pd-plug { left: 237px; top: 139px; width: 13px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, #3b4152, #8a93a8); transform: translateZ(7px); pointer-events: none; transition: left .35s cubic-bezier(.3, 1.3, .5, 1); }
+.pd:not(.ac) .pd-plug { left: 212px; }
+.pd-cables { left: 0; top: 0; width: 980px; height: 470px; overflow: visible; transform: translateZ(1px); pointer-events: none; }
+.pd-cables path { fill: none; stroke-linecap: round; }
+.pd-cables .shadow { stroke: #000; stroke-width: 9; opacity: .5; filter: blur(3px); }
+.pd-cables .mains { stroke-width: 4; }
+.pd-cables .lead { stroke: #333a4d; stroke-width: 4; transition: stroke .3s; }
+.pd.ac .pd-cables .lead.dc { stroke: #6a7390; }
+.pd-cables .lead.bat { stroke: color-mix(in srgb, var(--bc) 50%, #1a2030); stroke-width: 5; }
+.pd-cables .flow.ac { stroke: #fff; }
+.pd-cables .flow.bat { stroke: color-mix(in srgb, var(--bc) 30%, #fff); stroke-dasharray: 6 19; }
+.pd:not(.ac) .when-ac, .pd.ac .when-dc { display: none; }
+
+/* The bar is the capacity the battery left the factory with: the lit part is the charge, the hatched end is what wear has taken. */
+.pd { --bc: var(--c-bat); }
+.pd.low { --bc: var(--bad); }
+.pd-batt { --charge: 0; --worn: 0; left: 46px; top: 226px; width: 170px; height: 62px; }
+.pd-batt .nb-top { background: #0b0d14; }
+.pb-charge { left: 8px; top: 8px; bottom: 8px; width: calc((100% - 16px) * var(--charge)); border-radius: 4px 0 0 4px; transition: width .6s, background .3s;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bc) 50%, #10141f), var(--bc)); box-shadow: 0 0 14px color-mix(in srgb, var(--bc) 55%, transparent); }
+.pb-worn { right: 8px; top: 8px; bottom: 8px; width: calc((100% - 16px) * var(--worn)); border-radius: 0 4px 4px 0; background: repeating-linear-gradient(135deg, #343a4b 0 3px, #12151d 3px 7px); }
+.pb-cells { inset: 8px; border-radius: 4px; pointer-events: none; box-shadow: inset 0 0 0 1px #2c3345;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), #0b0d14 calc(20% - 2px) 20%); }
+
+/* ---- the two modules with the sliders ---- */
+.pd-legion { --fc: var(--mode); left: 640px; top: 40px; width: 296px; height: 184px; cursor: default; }
+.pd-win { left: 640px; top: 244px; width: 296px; height: 180px; cursor: default; }
+.pd-legion .nb-top, .pd-win .nb-top, .pd-row { transform-style: preserve-3d; }
+.pd-legion .nb-base { box-shadow: 0 0 22px 5px #000c, 0 0 46px 2px color-mix(in srgb, var(--mode) 26%, transparent); transition: box-shadow .3s; }
+.pd-legion.locked { --fc: #4a5268; }
+.pd-legion.locked .nb-base { box-shadow: 0 0 22px 5px #000c; }
+.pd-legend { font: 600 13.5px/1.2 var(--display); letter-spacing: .3px; color: #b9c1d6; white-space: nowrap; transform: translateZ(.5px); pointer-events: none; }
+.pd-legend small { margin-left: 9px; font: 500 12.5px/1.2 var(--display); letter-spacing: 0; color: #7f889d; }
+/* A cap stands 12px tall, so seen at an angle it covers what lies just behind it: a title keeps 19px clear of the cap. */
+.pd-legion .pd-legend { left: 24px; top: 94px; }
+.pd-legion .pd-fader { left: 40px; top: 136px; width: 216px; }
+
+.pd-fan { top: 12px; width: 72px; height: 72px; border-radius: 50%; transform-style: preserve-3d; background: radial-gradient(circle, #06070b 0 60%, #0d1018 61%); box-shadow: inset 0 0 0 1px #2a3040; }
+.pd-fan.a { left: 14px; } .pd-fan.b { right: 14px; }
+.pd-fan .ring { inset: 0; border-radius: 50%; border: 2px solid #232836; pointer-events: none; }
+.pd-fan .ring.top { border-color: color-mix(in srgb, var(--fc) 46%, #2a3040); transition: border-color .3s; }
+.pd-fan .blades { inset: 6px; border-radius: 50%; animation: pd-spin var(--spin, 3.2s) linear infinite;
+  background: repeating-conic-gradient(from 0deg, #c9d2e670 0 13deg, transparent 13deg 40deg); -webkit-mask: radial-gradient(circle, transparent 0 24%, #000 25%); }
+.pd-fan.still .blades { animation-play-state: paused; }
+.pd-fan b { left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #2a3147; border: 1px solid var(--fc); box-shadow: 0 0 8px color-mix(in srgb, var(--fc) 70%, transparent); transform: translateZ(6px); transition: border-color .3s, box-shadow .3s; }
+@keyframes pd-spin { from { transform: translateZ(4px) rotate(0deg); } to { transform: translateZ(4px) rotate(360deg); } }
+.pd-lcd { left: 98px; top: 17px; width: 100px; height: 62px; padding: 0 12px; border-radius: 6px; background: #05060a; box-shadow: inset 0 0 0 1px #1f2535; display: grid; align-content: center; gap: 1px; transform: translateZ(.5px); }
+.pd-lcd span { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px/1.2 var(--display); letter-spacing: .4px; color: var(--pc); }
+.pd-lcd b { font: 600 20px/1.15 var(--display); letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; }
+
+.pd-row { left: 0; right: 0; top: 0; height: 98px; --fc: var(--win); }
+.pd-row.b { top: 98px; height: 82px; --fc: #e9ecf3; }
+.pd-row .pd-legend { left: 24px; top: 10px; }
+.pd-row .pd-fader { left: 40px; top: 52px; width: 216px; }
+
+/* A slider: the cap rides in the slot, --t (0 to 1) is where. The legends under it are buttons. */
+/* It sits a hair above its panel: lying in the very same plane, the panel would now and then be picked as the thing clicked. */
+.pd-fader { --t: 0; height: 14px; transform: translateZ(.4px); transform-style: preserve-3d; outline: none; cursor: pointer; }
+.pd-fader::before { content: ""; position: absolute; inset: -14px -24px -8px; }
+.pf-end { left: 0; top: 50%; width: 1px; height: 1px; pointer-events: none; } .pf-end.b { left: 100%; }
+.pf-slot { left: -16px; right: -16px; top: 0; bottom: 0; border-radius: 7px; background: #05060a; box-shadow: inset 0 0 0 1px #262c3c, inset 0 2px 4px #000; transition: box-shadow .2s; }
+.on > .pd-fader .pf-slot, .pd-legion.on .pf-slot { box-shadow: inset 0 0 0 1px #ffffff70, inset 0 2px 4px #000; }
+.pf-fill { left: -13px; top: 4px; bottom: 4px; width: calc(var(--t) * 100% + 13px); border-radius: 4px; background: var(--fc); box-shadow: 0 0 10px color-mix(in srgb, var(--fc) 60%, transparent);
+  transition: width .28s cubic-bezier(.3, 1.4, .5, 1), background .25s; }
+.pf-dot { top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #05060a; box-shadow: 0 0 0 1px #5a6178; transform: translateZ(.6px); pointer-events: none; }
+.pf-cap { left: calc(var(--t) * 100%); top: -8px; width: 28px; height: 30px; margin-left: -14px; transform-style: preserve-3d; cursor: grab; transition: left .28s cubic-bezier(.3, 1.4, .5, 1); }
+.pd-fader.held .pf-cap, .pd-fader.held .pf-fill { transition: none; }
+.pd-fader.held .pf-cap { cursor: grabbing; }
+.pf-cap .sl { inset: 0; border-radius: 6px; background: #141821; border: 1px solid #2a3040; }
+.pf-cap .sl.top { border-color: #4a5268; background: linear-gradient(var(--fc), var(--fc)) 50% 50% / 3px 60% no-repeat, linear-gradient(155deg, #363c4f, #1a1d27);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--fc) 45%, transparent); transition: box-shadow .25s, border-color .2s; }
+.pd-fader:focus-visible .pf-cap .sl.top, .pd-fader.held .pf-cap .sl.top { border-color: #fff; }
+.pf-leg { top: 24px; padding: 3px 0; font: 600 13.5px/1.2 var(--display); letter-spacing: .3px; color: #7f889d; white-space: nowrap; transform: translateX(-50%) translateZ(.5px); cursor: pointer; transition: color .2s; }
+.pf-leg.s { transform: translateX(-16px) translateZ(.5px); } .pf-leg.e { transform: translateX(calc(16px - 100%)) translateZ(.5px); }
+.pf-leg:hover { color: var(--text); }
+.pf-leg.at { color: color-mix(in srgb, var(--fc) 72%, #fff); text-shadow: 0 0 10px color-mix(in srgb, var(--fc) 50%, transparent); }
+.pd-fader.locked, .pd-fader.locked .pf-cap, .pd-fader.locked .pf-leg { cursor: not-allowed; }
+.pd-fader.locked { --fc: #4a5268; }
+.pd-fader.locked .pf-fill { display: none; }
+.pd-fader.locked .pf-leg { color: #4a5268; text-shadow: none; }
+.pd-fader.locked .pf-cap .sl.top { box-shadow: none; background: repeating-linear-gradient(135deg, #1b1f2a 0 4px, #272c3a 4px 6px); }
+
+/* ---- session keys ----
+   --kc is the colour of a key. The three under a guard each bring their own (set in power.js). */
+.pd-key { --kc: #c9d2e6; --p: 0; top: 366px; width: 64px; height: 58px; transform-style: preserve-3d; outline: none; cursor: pointer; }
+.pk-well { inset: -5px; border-radius: 12px; background: #06070b; box-shadow: inset 0 0 0 1px #1f2535; transform: translateZ(.5px); }
+.pk-cap { inset: 0; transform-style: preserve-3d; transition: transform .12s; }
+.pd-key.down .pk-cap { transform: translateZ(-8px); }
+.pk-cap .sl { inset: 0; border-radius: 9px; background: #141821; border: 1px solid #2a3040; }
+.pk-cap .sl.top { display: grid; place-items: center; background: linear-gradient(160deg, #2c3141, #171a23); border-color: color-mix(in srgb, var(--kc) 36%, #2a3040); transition: border-color .2s, box-shadow .2s; }
+.pk-cap svg { width: 26px; height: 26px; fill: none; stroke: var(--kc); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pd-key.on .sl.top, .pd-key:focus-visible .sl.top { border-color: var(--kc); box-shadow: 0 0 18px color-mix(in srgb, var(--kc) 48%, transparent); }
+.pk-ring { position: absolute; left: 9px; top: 6px; width: 46px; height: 46px; border-radius: 50%; opacity: 0; transition: opacity .2s; pointer-events: none;
+  background: conic-gradient(var(--kc) calc(var(--p) * 1turn), color-mix(in srgb, var(--kc) 15%, transparent) 0); -webkit-mask: radial-gradient(circle, transparent 0 18px, #000 18.5px 23px, transparent 23.5px); }
+.pd-key.armed .pk-ring { opacity: 1; }
+.pk-label { left: 50%; top: calc(100% + 12px); font: 600 13.5px/1.2 var(--display); letter-spacing: .3px; white-space: nowrap; color: #a3acc2; transform: translateX(-50%) translateZ(1px); pointer-events: none; transition: color .2s; }
+.pd-key.closes .pk-label { color: color-mix(in srgb, var(--kc) 66%, #c9d2e6); }
+.pd-key.on .pk-label { color: #fff; }
+/* the guard: hinged along the back edge, it lies over the key until it is lifted */
+.pk-guard { left: -6px; right: -6px; top: -7px; height: 72px; border-radius: 6px 6px 12px 12px; border: 1.5px solid color-mix(in srgb, var(--kc) 82%, transparent); cursor: pointer;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--kc) 24%, transparent) 0 7px, color-mix(in srgb, var(--kc) 9%, transparent) 7px 14px); box-shadow: inset 0 0 14px color-mix(in srgb, var(--kc) 16%, transparent);
+  transform-origin: 50% 0; transform: translateZ(18px) rotateX(0deg); transition: transform .38s cubic-bezier(.3, 1.3, .5, 1); }
+.pk-guard::before { content: ""; position: absolute; left: 10px; right: 10px; top: -4px; height: 5px; border-radius: 3px; background: var(--kc); }
+.pd-key.armed .pk-guard { transform: translateZ(18px) rotateX(104deg); }
+
+/* ---- the readout under the deck: what the thing you point at is, and what it does ---- */
+.pd-read { --pc: var(--dim); display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 4px 36px; min-height: 128px; padding: 14px 22px 16px; margin-bottom: 14px;
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--pc); border-radius: 0 0 14px 14px; transition: border-color .2s; }
+.pd-read .insp-title { margin: 2px 0 10px; }
+.pd-read .insp-meter { margin: 0; max-width: 240px; }
+.pd-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 32px; align-content: start; margin: 3px 0 0; font-size: 13px; }
+.pd-rows > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; }
+.pd-rows > div.wide { grid-column: 1 / -1; }
+.pd-rows dt { color: var(--dim); }
+.pd-rows dd { margin: 0; user-select: text; overflow-wrap: anywhere; }
+.pd-rows > div.warn dd { color: #f3d48c; }
+@media (max-width: 1100px) { .pd-read { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-fan .blades, .pd[data-act] .pwr-ring, .pd[data-act] .pd-scr-over svg { animation: none !important; }
+  .pd-stage.live .pd, .pf-cap, .pf-fill, .pk-guard, .pk-cap, .pd-plug { transition: none; }
+}

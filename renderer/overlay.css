@@ -1,0 +1,37 @@
+/* Game overlay page (renderer/overlay.js) */
+.ov-state { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+.ov-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 2px; }
+.ov-auto { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ov-foot { margin-top: 14px; line-height: 1.5; }
+
+/* A stand-in for a game scene: sky, horizon and ground, so the panel's transparency shows. */
+.ov-stage {
+  position: relative; height: 300px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 45% at 78% 30%, #ffd9a055 0%, transparent 70%),
+    linear-gradient(180deg, #4d7fb0 0%, #9cc0dc 46%, #d9c9a6 54%, #5f6b3c 56%, #34401f 78%, #1f2614 100%);
+}
+.ov-stage img { position: absolute; max-width: calc(100% - 28px); }
+.ov-stage img.tl { top: 14px; left: 14px; }
+.ov-stage img.tr { top: 14px; right: 14px; }
+.ov-stage img.bl { bottom: 14px; left: 14px; }
+.ov-stage img.br { bottom: 14px; right: 14px; }
+.ov-stage .empty { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-shadow: 0 1px 3px #000; }
+
+.ov-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.card h3 + .ov-line { border-top: 0; }
+.ov-line > span small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.ov-range { display: flex; align-items: center; gap: 10px; width: 210px; }
+.ov-range output { width: 38px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+/* Position: a tiny screen with a button in each corner. */
+.ov-corners { position: relative; width: 92px; height: 58px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.ov-corners button { all: unset; position: absolute; width: 22px; height: 13px; border-radius: 3px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; }
+.ov-corners button:hover { border-color: #3a4360; }
+.ov-corners button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ov-corners button.on { background: var(--accent); border-color: var(--accent); }
+.ov-corners .tl { top: 5px; left: 5px; } .ov-corners .tr { top: 5px; right: 5px; }
+.ov-corners .bl { bottom: 5px; left: 5px; } .ov-corners .br { bottom: 5px; right: 5px; }
+
+.ov-reads label.chk { padding: 6px 0; margin: 0; }
+.ov-reads label.chk small { margin-left: auto; color: var(--dim); font-size: 11.5px; text-align: right; }

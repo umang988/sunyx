@@ -1,0 +1,93 @@
+/* Passwords page (vault.js). Same surface and controls as the rest of the app: nothing here
+   brings its own colour except the entry initials, which follow the app icons on the Apps page. */
+.v-in { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; outline: none; width: 100%; min-width: 0; }
+.v-in:focus { border-color: var(--accent); }
+.v-in::placeholder { color: #5d667b; }
+textarea.v-in { display: block; resize: vertical; min-height: 64px; max-height: 260px; line-height: 1.45; }
+.v-mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; letter-spacing: .2px; }
+.v-pw { display: flex; gap: 6px; }
+.v-pw .v-in { flex: 1; }
+.v-err { color: var(--bad); font-size: 12.5px; min-height: 19px; }
+.v-meter { display: flex; align-items: center; gap: 10px; min-height: 18px; font-size: 12px; color: var(--dim); visibility: hidden; }
+.v-meter.on { visibility: visible; }
+.v-meter .bar { flex: 1; height: 4px; margin: 0; }
+.v-meter .bar i { width: 0; transition: width .2s, background .2s; }
+.v-meter .bar i.ok { background: var(--ok); }
+.v-meter span { min-width: 68px; text-align: right; }
+.v-meter span.ok { color: var(--ok); } .v-meter span.warn { color: var(--warn); } .v-meter span.bad { color: var(--bad); }
+
+/* ---- create / unlock ---- */
+.v-gate { max-width: 430px; margin: 6vh auto 0; padding: 26px 28px 22px; display: flex; flex-direction: column; gap: 11px; }
+.v-gate h2 { margin: 4px 0 0; font: 600 21px/1.25 var(--display); }
+.v-gate p { margin: 0; color: var(--dim); }
+.v-gate .v-warn, .v-dialog .v-warn { color: #f3d48c; background: #ffbe280f; border: 1px solid #ffbe2833; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; }
+.v-gate .v-err:empty { display: none; }
+.v-badge { width: 42px; height: 42px; border-radius: 11px; background: var(--panel2); border: 1px solid var(--line); display: grid; place-items: center; }
+.v-badge svg, .v-av svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.v-badge svg { width: 21px; height: 21px; }
+.v-link { all: unset; color: var(--dim); font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.v-link:hover { color: var(--text); }
+.v-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* ---- list and detail ---- */
+.vault { display: grid; grid-template-columns: minmax(230px, min(330px, 38%)) minmax(0, 1fr); gap: 12px; height: calc(100vh - 146px); min-height: 380px; }
+.v-list { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow-y: auto; padding: 6px; }
+.v-list .empty { padding: 26px 18px; }
+.v-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.v-row:hover { background: #ffffff08; }
+.v-row.on { background: var(--panel2); }
+.v-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.v-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.v-row-text b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-row-text small { color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-row .pill { flex: none; font-size: 11px; }
+.v-av { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; font: 600 13.5px/1 "Segoe UI", sans-serif; user-select: none; }
+.v-av.note { background: var(--panel2); border: 1px solid var(--line); color: var(--dim); }
+.v-av svg { width: 16px; height: 16px; }
+.v-av.big { width: 44px; height: 44px; border-radius: 11px; font-size: 19px; }
+.v-av.big svg { width: 22px; height: 22px; }
+
+.vault .v-detail { grid-column: auto; overflow-y: auto; padding: 20px 22px; container-type: inline-size; }
+.v-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.v-head .grow { flex: 1; min-width: 0; }
+.v-head h2 { margin: 0; font: 600 21px/1.25 var(--display); overflow-wrap: anywhere; user-select: text; }
+.v-head .sub { margin-top: 1px; }
+.v-line { display: grid; grid-template-columns: 84px minmax(0, 1fr) max-content; gap: 14px; align-items: center; min-height: 47px; padding: 8px 0; border-bottom: 1px solid #1a1f2b; }
+.v-line.top { align-items: start; }
+.v-line.top > :first-child { padding-top: 2px; }
+.v-line .row { flex-wrap: nowrap; gap: 6px; }
+.v-val { user-select: text; overflow-wrap: anywhere; min-width: 0; }
+.v-note { white-space: pre-wrap; }
+.v-flag { color: #f3d48c; background: #ffbe280f; border: 1px solid #ffbe2833; border-radius: 10px; padding: 8px 12px; margin: 10px 0 2px; font-size: 12.5px; }
+.v-dates { margin-top: 14px; }
+
+/* overview */
+.v-stats { display: flex; gap: 44px; }
+.v-detail h4 { margin: 24px 0 8px; font: 600 12.5px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--dim); }
+.v-issue, .v-fine { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.v-issue span:nth-child(2) { flex: 1; }
+.v-detail .tiles { grid-template-columns: repeat(4, 1fr); }
+.v-auto { margin-top: 14px; }
+.v-path { font-size: 12.5px; color: var(--dim); flex: 1; }
+
+/* the detail card when the window is small */
+@container (max-width: 640px) {
+  .v-detail .tiles { grid-template-columns: repeat(2, 1fr); }
+  .v-head h2 { font-size: 18px; }
+  .v-line { grid-template-columns: 68px minmax(0, 1fr) max-content; gap: 10px; }
+  .v-stats { gap: 30px; }
+}
+
+/* ---- dialogs ---- */
+dialog.v-dialog.wide { width: min(540px, calc(100vw - 48px)); }
+.v-dialog [hidden] { display: none !important; }
+.v-fields { display: flex; flex-direction: column; gap: 12px; }
+.v-field { display: flex; flex-direction: column; gap: 5px; }
+.v-field > label { font-size: 12.5px; color: var(--dim); }
+.v-gen { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.v-gen .chk { gap: 6px; }
+.v-dialog .v-err { margin-top: 8px; }
+dialog.v-dialog .row { margin-top: 6px; }
+
+/* .pill and friends set display, which would beat the hidden attribute */
+.vault [hidden] { display: none !important; }

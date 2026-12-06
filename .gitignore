@@ -1,0 +1,7 @@
+overlay/bin/
+native/bin/
+native/obj/
+native/publish/
+.vs/
+*.user
+*.suo
