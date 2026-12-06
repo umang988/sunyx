@@ -7,6 +7,10 @@
 
 <p align="center">One window to watch, tune and look after a Lenovo Legion laptop.</p>
 
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="The Sunyx dashboard: a 3D model of the laptop whose screen shows live processor, graphics, memory and battery load, with the processor, memory and graphics cards below" width="900">
+</p>
+
 ---
 
 Sunyx is a Windows app for the **Lenovo Legion Pro 7 16IAX10H**. It puts system monitoring, power modes, cleanup, startup apps, services, network, devices, keyboard lighting, clipboard history, text shortcuts, a password vault and a game overlay in one place.
@@ -18,6 +22,43 @@ It is a C# / .NET 10 WPF app. Its pages are HTML, CSS and JavaScript, built into
 
 > [!WARNING]
 > **Its buttons really change your system.** Ending processes, stopping services, cleaning files, uninstalling apps and removing driver packages all happen for real. Each item is tagged before you act on it. Sunyx always refuses changes that could stop Windows from starting, signing in or protecting itself, and asks you to confirm the sensitive ones.
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/power.png" alt="Power and performance: a 3D deck with the charger, battery, session keys, the thermal mode and Windows power mode sliders, and the fans with CPU and GPU temperatures">
+      <p><b>Power & performance</b><br>Thermal mode, Windows power mode, brightness, fans and the session keys, all on one deck.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/lighting.png" alt="Keyboard lighting: a 3D keyboard lit in a spiral rainbow, with profile buttons, key groups and effect layers">
+      <p><b>Keyboard lighting</b><br>Pick keys and light bars, layer effects, and save them to the keyboard's six profiles.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/devices.png" alt="Connected devices: the laptop on a desk with a mouse, controller, phones, earbuds and a speaker around it, each labelled">
+      <p><b>Connected devices</b><br>Everything plugged in or paired, placed around the laptop, with its settings a click away.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/network.png" alt="Network: the laptop, the router and the internet on a bench, with Wi-Fi arcs between them and live download and upload speeds">
+      <p><b>Network</b><br>Laptop, router and internet on a bench, with live traffic, the Wi-Fi link and ping.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/tools.png" alt="Tools and maintenance: a check-up with modules for restore point, protection, Windows Update, stability, drive space, preinstalled apps, privacy and the driver store, wired to the laptop">
+      <p><b>Tools & maintenance</b><br>An eight-point check-up, plus debloat, privacy, tweaks, repair, diagnostics and drivers.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/overlay.png" alt="Game overlay: the overlay's settings next to a preview of the panel showing FPS, 1% low, GPU, video memory, CPU and memory">
+      <p><b>Game overlay</b><br>FPS, frame times, temperatures and load over your games, without touching the game itself.</p>
+    </td>
+  </tr>
+</table>
+
+<sub>The screenshots show sample values in place of personal details (the PC name, network addresses and device names) and of some readings.</sub>
 
 ## What it does
 
