@@ -22,7 +22,11 @@ Legion Hub started as an Electron app. On 2026-12-05 and 06 it was ported to `na
 - the build output: `node_modules/` and `dist/`;
 - the Electron `Legion Hub.exe` on the desktop.
 
-There is no git here: the removed source is only in the Recycle Bin.
+The removed Electron source was never in git: it is only in the Recycle Bin.
+
+## Git
+
+Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang988/sunyx (branch `main`). `.gitignore` keeps the build output (`native/bin`, `obj`, `publish`, `overlay/bin`) out of it.
 
 - Don't recreate Electron files, run `npm`, or look for `src/`, `main.js` or `rebuild.cmd`. Nothing in the build uses Node.
 - Comments in `native/` that cite `src/*.js` or "the Electron app" are history only: the C# is now the only backend.
