@@ -9,10 +9,10 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using LegionHub.Core;
-using LegionHub.Web;
+using Sunyx.Core;
+using Sunyx.Web;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Filling saved logins into other apps and websites, as a password manager's autofill does
 // (fill.* from src/fill.js).
@@ -89,7 +89,7 @@ static class FillApi
             var fg = GetForegroundWindow();
             if (fg == IntPtr.Zero) return;
             GetWindowThreadProcessId(fg, out uint pid);
-            if (pid == Environment.ProcessId) return;               // one of Legion Hub's own windows
+            if (pid == Environment.ProcessId) return;               // one of Sunyx's own windows
             var sb = new StringBuilder(1024);
             GetWindowText(fg, sb, sb.Capacity);
             session = new Session(fg, sb.ToString(), ExeOf(pid));
@@ -336,7 +336,7 @@ static class FillApi
 
         static HwndSource Make()
         {
-            var s = new HwndSource(new HwndSourceParameters("Legion Hub shortcuts") { ParentWindow = new IntPtr(-3) /* HWND_MESSAGE */, WindowStyle = 0 });
+            var s = new HwndSource(new HwndSourceParameters("Sunyx shortcuts") { ParentWindow = new IntPtr(-3) /* HWND_MESSAGE */, WindowStyle = 0 });
             s.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
             {
                 if (msg == 0x0312 /* WM_HOTKEY */ && w.ToInt32() == ID) { handled = true; onPress?.Invoke(); }
@@ -376,7 +376,7 @@ static class FillApi
             {
                 try { PeekMessage(out _, IntPtr.Zero, 0, 0, 0); done.TrySetResult(Run(h, parts)); }
                 catch { done.TrySetResult("error"); }
-            }) { IsBackground = true, Name = "Legion Hub fill" };
+            }) { IsBackground = true, Name = "Sunyx fill" };
             t.Start();
             return done.Task;
         }

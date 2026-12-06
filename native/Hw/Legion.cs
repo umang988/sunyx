@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Management;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // Lenovo Legion firmware, through Lenovo's WMI classes in root\WMI. Windows only opens them to
 // administrators.

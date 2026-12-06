@@ -6,9 +6,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using LegionHub.Core;
+using Sunyx.Core;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Clipboard history and text shortcuts (clip.*, snip.* and helper.retry from src/clipboard.js).
 // Both keep personal text, so nothing here is written to disk in the clear: the one data file and
@@ -61,7 +61,7 @@ static class ClipApi
     {
         Agent.OnChange = Changed;
         // Left out: what its source marked private (password managers, the Passwords page), and whatever
-        // Legion Hub itself put there, such as an item copied back from this history.
+        // Sunyx itself put there, such as an item copied back from this history.
         Agent.OnClip = (priv, pid) =>
         {
             if (priv || pid == Environment.ProcessId) return;

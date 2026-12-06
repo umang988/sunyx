@@ -1,11 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // The NVIDIA GPU: name, temperature, load and memory through NVAPI, power draw through NVML.
 // The web version started nvidia-smi.exe every three seconds for the same five numbers.
-// (This is the reader the game overlay uses, in overlay/LegionOverlay.cs.)
+// (This is the reader the game overlay uses, in overlay/SunyxOverlay.cs.)
 static class Gpu
 {
     public sealed class Reading { public string Name; public int? Temp, Util; public double? MemUsed, MemTotal, Power; }   // memory in MB, power in W

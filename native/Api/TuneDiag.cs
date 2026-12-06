@@ -5,9 +5,9 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using LegionHub.Hw;
+using Sunyx.Hw;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Diagnostics on the Tools page: crashes and unexpected shutdowns, what wakes the PC, saved Wi-Fi
 // networks, and old packages in the driver store. The event logs are read in-process; powercfg,

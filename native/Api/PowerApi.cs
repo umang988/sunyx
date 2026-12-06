@@ -6,11 +6,11 @@ using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using LegionHub.Core;
-using LegionHub.Hw;
+using Sunyx.Core;
+using Sunyx.Hw;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Power plans, the Windows power mode, brightness, timers, session keys, battery health and the
 // Legion firmware switches (power.* and legion.* in src/handlers.js).
@@ -122,7 +122,7 @@ static class PowerApi
         {
             if (healthCache is var (at, v) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) return v;
             var d = await Ps.Json("""
-                $f = Join-Path $env:TEMP 'legionhub-battery.xml'
+                $f = Join-Path $env:TEMP 'sunyx-battery.xml'
                 powercfg /batteryreport /xml /output $f | Out-Null
                 [xml]$x = Get-Content -LiteralPath $f -Raw
                 $b = @($x.BatteryReport.Batteries.Battery)[0]
@@ -134,7 +134,7 @@ static class PowerApi
 
         Api.On("power.batteryReport", async _ =>
         {
-            var f = Path.Combine(Path.GetTempPath(), "legionhub-battery-report.html");
+            var f = Path.Combine(Path.GetTempPath(), "sunyx-battery-report.html");
             await Ps.Exec("powercfg", "/batteryreport", "/output", f);
             Process.Start(new ProcessStartInfo(f) { UseShellExecute = true })?.Dispose();
             return true;

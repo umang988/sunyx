@@ -1,6 +1,6 @@
 'use strict';
 /* Game overlay page. Uses the helpers from app.js (h, api, toast, every, seg, loading, fmtBytes).
-   The overlay is a separate small program (overlay/LegionOverlay.exe); this page starts it, edits
+   The overlay is a separate small program (overlay/SunyxOverlay.exe); this page starts it, edits
    its settings and shows a preview that the overlay program draws itself. */
 
 const OV_READINGS = [

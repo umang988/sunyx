@@ -4,22 +4,35 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
 
-namespace LegionHub.Core;
+namespace Sunyx.Core;
 
 static class Paths
 {
-    // %APPDATA%\Legion Hub, the folder the earlier Electron app used, so settings, the password vault and
-    // the clipboard history carried straight over. Its "Local State" file holds the key that decrypts them
-    // (Core/SafeStorage.cs): never delete it. --profile points tests at a scratch folder instead.
+    // %APPDATA%\Sunyx: settings, the password vault, the clipboard history and text shortcuts. Its
+    // "Local State" file holds the key that decrypts the last two (Core/SafeStorage.cs): never delete it.
+    // --profile points tests at a scratch folder instead.
     public static string Data { get; private set; }
     // The page engine's cache, kept apart from the data and out of the roaming profile.
     public static string Web { get; private set; }
     public static string Exe => Environment.ProcessPath;
 
-    public static void Init(string profile)
+    // owner: this is the one running copy (it holds the single-instance lock), so it may move the
+    // folders over from the app's old name (Upgrade.cs). Other copies use them where they are.
+    public static void Init(string profile, bool owner)
     {
-        Data = profile ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Legion Hub");
-        Web = profile != null ? Path.Combine(profile, "WebView2") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LegionHub", "WebView2");
+        if (profile != null)
+        {
+            Data = profile;
+            Web = Path.Combine(profile, "WebView2");
+        }
+        else
+        {
+            var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sunyx");
+            Data = Upgrade.DataFolder(Path.Combine(roaming, "Sunyx"), owner);
+            if (owner) Upgrade.Cache(local);
+            Web = Path.Combine(local, "WebView2");
+        }
         Directory.CreateDirectory(Data);
     }
 }
@@ -105,21 +118,6 @@ static class Settings
 static class Autostart
 {
     const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "Sunyx";
-    // Until 2026-12-06 the app was Legion Hub, run from "Legion Hub.exe", which the build moves away.
-    const string OldName = "Legion Hub";
-
-    // Re-creates an entry left under the old name for this exe, so starting with Windows keeps working.
-    public static void Migrate()
-    {
-        try
-        {
-            using var k = Registry.CurrentUser.OpenSubKey(Key, true);
-            if (k?.GetValue(OldName) is not string) return;
-            k.SetValue(Name, $"\"{Paths.Exe}\" --hidden");
-            k.DeleteValue(OldName, false);
-        }
-        catch { /* left as it was: the switch in the app sets it again */ }
-    }
 
     public static bool On
     {

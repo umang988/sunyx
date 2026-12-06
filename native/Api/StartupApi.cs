@@ -3,7 +3,7 @@ using System.Management;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Startup and Services pages (startup.* and svc.* in src/handlers.js). Both lists are read
 // in-process (registry and WMI); changing a service still goes through the PowerShell cmdlets the

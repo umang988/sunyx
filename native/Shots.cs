@@ -3,7 +3,7 @@ using System.IO;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
 
-namespace LegionHub;
+namespace Sunyx;
 
 // Test mode (--shots <dir>): opens the window far off-screen without taking focus, shows each page,
 // saves a PNG of it once it has had time to load, writes memory and processor figures to stats.txt,

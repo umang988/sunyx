@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Tools page (tools.* in src/handlers.js): Windows' own tools and settings pages, and the
 // maintenance commands, which open in a visible elevated console so the user sees them run.
@@ -47,8 +47,8 @@ static class ToolsApi
             Write-Host ''; Write-Host 'Done. Open Windows Update and check for updates again.'
             """,
         ["timesync"] = "Start-Service w32time -ErrorAction SilentlyContinue; w32tm /resync /force; w32tm /query /status",
-        ["sleepstudy"] = "$f = Join-Path $env:TEMP 'legionhub-sleep-study.html'; powercfg /sleepstudy /output $f; if (Test-Path $f) { explorer.exe $f }",
-        ["energy"] = "$f = Join-Path $env:TEMP 'legionhub-energy-report.html'; Write-Host 'Watching how the PC uses power for 60 seconds. Leave it idle...'; powercfg /energy /output $f /duration 60; if (Test-Path $f) { explorer.exe $f }",
+        ["sleepstudy"] = "$f = Join-Path $env:TEMP 'sunyx-sleep-study.html'; powercfg /sleepstudy /output $f; if (Test-Path $f) { explorer.exe $f }",
+        ["energy"] = "$f = Join-Path $env:TEMP 'sunyx-energy-report.html'; Write-Host 'Watching how the PC uses power for 60 seconds. Leave it idle...'; powercfg /energy /output $f /duration 60; if (Test-Path $f) { explorer.exe $f }",
         ["wlanreport"] = "netsh wlan show wlanreport; $f = \"$env:ProgramData\\Microsoft\\Windows\\WlanReport\\wlan-report-latest.html\"; if (Test-Path $f) { explorer.exe $f }",
     };
 

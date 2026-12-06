@@ -60,8 +60,8 @@ native\build.cmd
 
 It does three things:
 
-1. It builds the game overlay (`overlay\bin\LegionOverlay.exe`) with the C# compiler that ships with Windows, so the overlay needs nothing else installed.
-2. It publishes the app as one exe, `native\publish\LegionHub.exe`, with the pages and the overlay built in.
+1. It builds the game overlay (`overlay\bin\SunyxOverlay.exe`) with the C# compiler that ships with Windows, so the overlay needs nothing else installed.
+2. It publishes the app as one exe, `native\publish\Sunyx.exe`, with the pages and the overlay built in.
 3. It copies that exe to your desktop as **`Sunyx.exe`**. If Sunyx is running, the running exe is moved aside first, so the build still works. Quit Sunyx from the tray and open it again to get the new build.
 
 Add any argument (`native\build.cmd q`) to skip the pause at the end.
@@ -71,13 +71,13 @@ Add any argument (`native\build.cmd q`) to skip the pause at the end.
 | Folder | What it holds |
 |---|---|
 | [`native/`](native) | The app. `Api/` answers the pages: `lh.call(name, args)` in the page reaches `Api.Call`. `Core/` holds paths, settings, autostart, the tray and the crypto; `Hw/` holds WMI, the GPU, the Legion firmware and the live readings; `Web/` serves the pages from inside the exe. |
-| [`renderer/`](renderer) | The pages: HTML, CSS and JavaScript, including the CSS-3D views (dashboard laptop, power deck, network bench, devices desk, lighting studio). They are served at `https://legionhub.local/`, and `native/Web/bridge.js` gives them `window.lh`. |
-| [`overlay/`](overlay) | `LegionOverlay.cs`, the game overlay. It is written in C# 5 so that Windows' own compiler can build it. |
+| [`renderer/`](renderer) | The pages: HTML, CSS and JavaScript, including the CSS-3D views (dashboard laptop, power deck, network bench, devices desk, lighting studio). They are served at `https://sunyx.local/`, and `native/Web/bridge.js` gives them `window.lh`. |
+| [`overlay/`](overlay) | `SunyxOverlay.cs`, the game overlay. It is written in C# 5 so that Windows' own compiler can build it. |
 | [`brand/`](brand) | The Sunyx brand kit: logo, mark, app icon, colours and font, and the `BrandKit.cs` that draws them. See its [README](brand/README.md). |
 
 ## Your data
 
-Everything stays on the laptop, in `%APPDATA%\Legion Hub`:
+Everything stays on the laptop, in `%APPDATA%\Sunyx`:
 
 | File | What it is |
 |---|---|
@@ -86,17 +86,7 @@ Everything stays on the laptop, in `%APPDATA%\Legion Hub`:
 | `text-tools.bin`, `clips/` | Text shortcuts and clipboard history, encrypted with a key that Windows protects for your account only |
 | `Local State` | That key. **Do not delete it**, or the clipboard history and text shortcuts can no longer be opened. |
 
-The page engine's cache is in `%LOCALAPPDATA%\LegionHub\WebView2`.
-
-## Why some names say Legion Hub
-
-The app was called **Legion Hub** until December 2026. These still use the old name on purpose, so that existing data and settings carry over:
-
-- the data folder `%APPDATA%\Legion Hub` and the cache folder `%LOCALAPPDATA%\LegionHub`;
-- the project, assembly and namespace `LegionHub`, so the build makes `LegionHub.exe`;
-- the overlay's `LegionOverlay.exe`, and the vault backup extension `.lhvault`.
-
-Where "Legion" appears in the hardware views, it is the laptop's brand, not the app's.
+The page engine's cache is in `%LOCALAPPDATA%\Sunyx\WebView2`. The game overlay keeps its settings in `%APPDATA%\SunyxOverlay`, and its program in `%LOCALAPPDATA%\Programs\SunyxOverlay`.
 
 ## Testing
 
@@ -110,4 +100,4 @@ These command-line options are for testing. Point them at a scratch folder, neve
 | `--devtools` | Enables F12 |
 | `--hidden` | Starts in the tray if "start hidden in the tray" is on. Start with Windows uses this. |
 
-Screenshot and self-test runs never start the keyboard hook or the clipboard watcher. Because the backend changes the system for real, tests should fake the answers to destructive calls in an `--eval` script rather than run them.
+Screenshot and self-test runs never start the keyboard hook or the clipboard watcher. For the overlay, set `SUNYX_OVERLAY_DIR` to a scratch folder: both Sunyx and the overlay then keep its files there. Because the backend changes the system for real, tests should fake the answers to destructive calls in an `--eval` script rather than run them.

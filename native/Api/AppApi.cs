@@ -1,6 +1,6 @@
-using LegionHub.Core;
+using Sunyx.Core;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The app itself: what it is running as, its settings, start with Windows, restart as admin (main.js).
 static class AppApi

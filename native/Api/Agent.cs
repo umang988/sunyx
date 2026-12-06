@@ -2,14 +2,14 @@ using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The background helper behind the Clipboard and Text shortcuts pages (src/agent.js), which in the
 // Electron app was a separate PowerShell process. Here it is one thread of this app:
 //   - it hears when the Windows clipboard changes, and whether the app that filled it marked the
 //     content as private (password managers do);
 //   - it expands text shortcuts. A low-level keyboard hook follows what is typed (raw input does,
-//     in Legion Hub's own windows, which Windows keeps from the app's own hook); when the last
+//     in Sunyx's own windows, which Windows keeps from the app's own hook); when the last
 //     characters spell a shortcut it removes them and types the replacement in their place.
 // Privacy: to compare against the shortcuts it keeps the last 96 typed characters, in memory only.
 // It never stores keys and never reports them: OnClip and the status are all it ever says.
@@ -66,7 +66,7 @@ static class Agent
         if (loop != null) return;
         Set("starting");
         if (alive != null) return;   // still closing: it starts the next one when it is done
-        var t = new Thread(Loop) { IsBackground = true, Name = "Legion Hub helper", Priority = ThreadPriority.Highest };   // every key press waits for this thread
+        var t = new Thread(Loop) { IsBackground = true, Name = "Sunyx helper", Priority = ThreadPriority.Highest };   // every key press waits for this thread
         t.SetApartmentState(ApartmentState.STA);
         loop = alive = t;
         t.Start();
@@ -167,11 +167,11 @@ static class Agent
             var inst = GetModuleHandle(null);
             if (atom == 0)
             {
-                var wc = new WNDCLASSEX { cbSize = Marshal.SizeOf<WNDCLASSEX>(), wndProc = Marshal.GetFunctionPointerForDelegate(wndProc), instance = inst, className = "LegionHubHelper" };
+                var wc = new WNDCLASSEX { cbSize = Marshal.SizeOf<WNDCLASSEX>(), wndProc = Marshal.GetFunctionPointerForDelegate(wndProc), instance = inst, className = "SunyxHelper" };
                 atom = RegisterClassEx(ref wc);
                 if (atom == 0) throw new InvalidOperationException($"Windows refused the helper window (error {Marshal.GetLastWin32Error()})");
             }
-            hwnd = CreateWindowEx(0, "LegionHubHelper", "", 0, 0, 0, 0, 0, (IntPtr)(-3) /* HWND_MESSAGE */, IntPtr.Zero, inst, IntPtr.Zero);
+            hwnd = CreateWindowEx(0, "SunyxHelper", "", 0, 0, 0, 0, 0, (IntPtr)(-3) /* HWND_MESSAGE */, IntPtr.Zero, inst, IntPtr.Zero);
             if (hwnd == IntPtr.Zero) throw new InvalidOperationException($"Windows refused the helper window (error {Marshal.GetLastWin32Error()})");
             fExclude = RegisterClipboardFormat("ExcludeClipboardContentFromMonitorProcessing");
             fHistory = RegisterClipboardFormat("CanIncludeInClipboardHistory");
@@ -289,7 +289,7 @@ static class Agent
 
     // Raw input runs beside the hook and cannot slow typing down. It tells us three things the
     // hook cannot: that a mouse button went down (the caret may have moved, so what was typed
-    // before no longer sits in front of it); what is typed into Legion Hub's own windows, because
+    // before no longer sits in front of it); what is typed into Sunyx's own windows, because
     // Windows never calls a program's low-level hook for keys going to that same program; and that
     // keys are arriving elsewhere while the hook stays silent, which means Windows dropped the
     // hook and it has to be set again.

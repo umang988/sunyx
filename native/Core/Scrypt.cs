@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
-namespace LegionHub.Core;
+namespace Sunyx.Core;
 
 // scrypt (RFC 7914), which the password vault derives its key with. .NET has no scrypt of its own;
 // this gives the same bytes as Node's crypto.scrypt, so a vault made by the Electron app opens here.

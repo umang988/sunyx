@@ -5,9 +5,9 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Windows;
-using LegionHub.Core;
+using Sunyx.Core;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The password vault behind the Passwords page (vault.* from src/vault.js): logins and private notes
 // in one encrypted file, the same file the Electron app uses.
@@ -22,6 +22,8 @@ namespace LegionHub.Api;
 // The master password is stored nowhere, so a forgotten one cannot be recovered.
 static class VaultApi
 {
+    // Written inside every vault file and backup, and authenticated with its data (Aad), so it keeps the
+    // value it had when the app was called Legion Hub: changing it would leave existing vaults unreadable.
     const string FORMAT = "legion-hub-vault";
     // scrypt at 128 MB per guess: about half a second here, and expensive to try in bulk.
     const int KDF_N = 1 << 17, KDF_R = 8, KDF_P = 1;
@@ -424,7 +426,7 @@ static class VaultApi
     }
 
     // Puts text on the clipboard marked "do not keep": Windows then leaves it out of the clipboard
-    // history (Win+V) and does not sync it to other devices, and Legion Hub's own history skips it.
+    // history (Win+V) and does not sync it to other devices, and Sunyx's own history skips it.
     static async Task CopySecret(string text)
     {
         await Application.Current.Dispatcher.InvokeAsync(() =>
@@ -455,7 +457,8 @@ static class VaultApi
         };
         return d.ShowDialog(Application.Current.MainWindow) == true ? d.FileName : null;
     }).Task;
-    const string VAULT_FILES = "Sunyx vault backup|*.lhvault;*.json";
+    // Backups made before 2026-12-06 end in .lhvault; they are the same file, so both open.
+    const string VAULT_FILES = "Sunyx vault backup|*.sunyxvault;*.lhvault;*.json";
 
     static List<Entry> Fresh(JsonArray got) => got.OfType<JsonObject>().Where(it => Str(it["id"]) != null).Select(it =>
     {
@@ -633,7 +636,7 @@ static class VaultApi
         Api.On("vault.import", async a =>
         {
             Need();
-            var f = await PickFile("Import passwords", "Password export or vault backup|*.csv;*.lhvault;*.json");
+            var f = await PickFile("Import passwords", "Password export or vault backup|*.csv;*.sunyxvault;*.lhvault;*.json");
             if (f == null) return new JsonObject { ["cancelled"] = true };
             Need();
             if (new FileInfo(f).Length > MAX_IMPORT) throw new Bad("That file is too large to be a password export");
@@ -700,7 +703,7 @@ static class VaultApi
         Api.On("vault.backup", async _ =>
         {
             Need();
-            var f = await SaveAs("Save an encrypted backup", $"Sunyx vault {Today()}.lhvault", "lhvault");
+            var f = await SaveAs("Save an encrypted backup", $"Sunyx vault {Today()}.sunyxvault", "sunyxvault");
             if (f == null) return new JsonObject { ["cancelled"] = true };
             if (string.Equals(Path.GetFullPath(f), Path.GetFullPath(File_), StringComparison.OrdinalIgnoreCase)) throw new Bad("Choose a different place: that is the vault itself");
             File.Copy(File_, f, true);

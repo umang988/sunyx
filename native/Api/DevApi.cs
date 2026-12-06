@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Connected devices and the mouse, touchpad and keyboard settings (src/devices.js).
 // The settings go through SystemParametersInfo wherever Windows offers it: the change is live at

@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Win32.SafeHandles;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Keyboard lighting (src/lighting.js). Talks to the keyboard's RGB controller (ITE "Spectrum",
 // vendor 048D) with 960-byte HID feature reports:

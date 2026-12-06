@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text.Json.Nodes;
-using LegionHub.Hw;
+using Sunyx.Hw;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Tools page's own tools (tune.*, renderer/tools.js): the check-up on the service bay and the
 // quick fixes (this file), removing preinstalled apps (TuneApps.cs), privacy and Windows tweaks

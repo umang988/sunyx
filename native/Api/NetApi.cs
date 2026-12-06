@@ -6,9 +6,9 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using LegionHub.Hw;
+using Sunyx.Hw;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Network page and the network part of the dashboard (net.* in src/handlers.js and src/devices.js).
 static class NetApi

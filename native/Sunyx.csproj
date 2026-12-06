@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Sunyx (called Legion Hub until 2026-12-06): a .NET 10 app that shows its pages (renderer/, built into the exe) with WebView2
+  <!-- Sunyx: a .NET 10 app that shows its pages (renderer/, built into the exe) with WebView2
        and answers them itself, without Node or PowerShell polling. It replaced the earlier Electron app.
        Published as one framework-dependent exe; it uses the .NET 10 Desktop Runtime. build.cmd builds it. -->
   <PropertyGroup>
@@ -10,8 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyName>LegionHub</AssemblyName>
-    <RootNamespace>LegionHub</RootNamespace>
+    <AssemblyName>Sunyx</AssemblyName>
+    <RootNamespace>Sunyx</RootNamespace>
     <Product>Sunyx</Product>
     <AssemblyTitle>Sunyx</AssemblyTitle>
     <Version>2.0.0</Version>
@@ -49,7 +49,7 @@
     <EmbeddedResource Include="..\renderer\**\*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="Web\bridge.js" LogicalName="bridge.js" />
     <!-- The game overlay (overlay/), copied out to its own folder when it is first started. -->
-    <EmbeddedResource Include="..\overlay\bin\LegionOverlay.exe" LogicalName="overlay/LegionOverlay.exe" Condition="Exists('..\overlay\bin\LegionOverlay.exe')" />
+    <EmbeddedResource Include="..\overlay\bin\SunyxOverlay.exe" LogicalName="overlay/SunyxOverlay.exe" Condition="Exists('..\overlay\bin\SunyxOverlay.exe')" />
   </ItemGroup>
 
 </Project>

@@ -3,11 +3,11 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
-using LegionHub.Core;
+using Sunyx.Core;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
-namespace LegionHub.Web;
+namespace Sunyx.Web;
 
 // Shows the app's page (renderer/index.html, the Electron app's own UI, built into the exe) in the
 // window, and carries its window.lh calls to Api. The page engine is WebView2, which Windows already
@@ -15,7 +15,7 @@ namespace LegionHub.Web;
 // while it is closed (MainWindow), which gives its memory back; opening the window starts it again.
 sealed class Host
 {
-    public const string Origin = "https://legionhub.local/";
+    public const string Origin = "https://sunyx.local/";
     static CoreWebView2Environment env;
     static readonly Assembly Me = typeof(Host).Assembly;
 

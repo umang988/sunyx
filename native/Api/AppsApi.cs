@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Apps page (apps.* in src/handlers.js): installed apps from the registry, their icons, the
 // uninstaller, and updates through winget.

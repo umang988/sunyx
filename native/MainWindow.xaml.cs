@@ -2,10 +2,10 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using LegionHub.Core;
-using LegionHub.Web;
+using Sunyx.Core;
+using Sunyx.Web;
 
-namespace LegionHub;
+namespace Sunyx;
 
 // The window: the app's page fills it (Web/Host.cs). Closing it hides it to the tray when the user
 // keeps that setting on. Hidden for a minute, the page engine is closed to give its memory back.

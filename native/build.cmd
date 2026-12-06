@@ -17,7 +17,7 @@ if errorlevel 1 goto :failed
 echo Building...
 "%DOTNET%" publish -c Release -o publish
 if errorlevel 1 goto :failed
-if not exist "publish\LegionHub.exe" goto :failed
+if not exist "publish\Sunyx.exe" goto :failed
 
 set "DESK="
 for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"`) do set "DESK=%%D"
@@ -26,14 +26,10 @@ set "TARGET=%DESK%\Sunyx.exe"
 
 rem A running copy keeps its exe locked, but Windows still lets the file be moved aside,
 rem so the new one can take its place straight away. Moved-aside copies are cleared out on a later run.
-del /q "%TEMP%\LegionHub-old-*.exe" >nul 2>&1
-if exist "%TARGET%" move /y "%TARGET%" "%TEMP%\LegionHub-old-%RANDOM%.exe" >nul 2>&1
-copy /y "publish\LegionHub.exe" "%TARGET%" >nul
+del /q "%TEMP%\Sunyx-old-*.exe" >nul 2>&1
+if exist "%TARGET%" move /y "%TARGET%" "%TEMP%\Sunyx-old-%RANDOM%.exe" >nul 2>&1
+copy /y "publish\Sunyx.exe" "%TARGET%" >nul
 if errorlevel 1 goto :copyfailed
-rem The copy from before the Electron app was retired was called "Legion Hub (new).exe".
-if exist "%DESK%\Legion Hub (new).exe" move /y "%DESK%\Legion Hub (new).exe" "%TEMP%\LegionHub-old-%RANDOM%.exe" >nul 2>&1
-rem Until 2026-12-06 the app was called Legion Hub, and its exe "Legion Hub.exe".
-if exist "%DESK%\Legion Hub.exe" move /y "%DESK%\Legion Hub.exe" "%TEMP%\LegionHub-old-%RANDOM%.exe" >nul 2>&1
 
 echo.
 echo Done: %TARGET%
@@ -47,7 +43,7 @@ goto :end
 
 :copyfailed
 echo.
-echo Built publish\LegionHub.exe, but could not copy it to the desktop.
+echo Built publish\Sunyx.exe, but could not copy it to the desktop.
 
 :end
 if "%~1"=="" pause

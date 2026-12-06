@@ -6,29 +6,30 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
-// Game overlay (overlay.* from src/overlay.js). The overlay itself is LegionOverlay.exe, a separate
-// small program built into this exe, so it keeps running while Legion Hub is closed. This copies it to
+// Game overlay (overlay.* from src/overlay.js). The overlay itself is SunyxOverlay.exe, a separate
+// small program built into this exe, so it keeps running while Sunyx is closed. This copies it to
 // a fixed folder, starts and stops it, edits its settings and renders previews of it. The two share two
-// files in %APPDATA%\LegionOverlay:
+// files in %APPDATA%\SunyxOverlay:
 //   config.ini  key=value settings; the overlay picks up any change to the file within half a second
 //   status.ini  written by the running overlay: pid, admin (1/0), fps (ok / denied / error N), hotkey (ok / taken / none)
 static class OverlayApi
 {
-    // LEGION_OVERLAY_DIR keeps a test run away from the real files; the overlay reads it too.
-    static readonly string TEST_DIR = Environment.GetEnvironmentVariable("LEGION_OVERLAY_DIR") is { Length: > 0 } t ? t : null;
-    static readonly string DIR = TEST_DIR ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LegionOverlay");
-    static readonly string HOME = TEST_DIR ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "LegionOverlay");
-    static readonly string EXE = Path.Combine(HOME, "LegionOverlay.exe");
+    // SUNYX_OVERLAY_DIR keeps a test run away from the real files; the overlay reads it too.
+    internal static readonly string TEST_DIR = Environment.GetEnvironmentVariable("SUNYX_OVERLAY_DIR") is { Length: > 0 } t ? t : null;
+    internal static readonly string DIR = TEST_DIR ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SunyxOverlay");
+    internal static readonly string HOME = TEST_DIR ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "SunyxOverlay");
+    internal static readonly string EXE = Path.Combine(HOME, "SunyxOverlay.exe");
     static readonly string CONFIG = Path.Combine(DIR, "config.ini");
     static readonly string STATUS = Path.Combine(DIR, "status.ini");
-    const string TASK = "LegionOverlay";
+    // The scheduled task and the Run entry that start it with Windows.
+    internal const string TASK = "SunyxOverlay";
     const string RUN_KEY = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    const string BUNDLED = "overlay/LegionOverlay.exe";
+    const string BUNDLED = "overlay/SunyxOverlay.exe";
 
     // ----------------------------------------------------------------- settings
-    // The same keys, defaults and rules as Config in overlay/LegionOverlay.cs.
+    // The same keys, defaults and rules as Config in overlay/SunyxOverlay.cs.
     static readonly (string k, string v)[] DEFAULTS =
     [
         ("enabled", "1"), ("show", "auto"), ("corner", "tr"), ("layout", "v"), ("scale", "1"), ("opacity", "65"), ("hotkey", "Ctrl+Shift+F10"),
@@ -105,7 +106,7 @@ static class OverlayApi
     static List<(int pid, long mem)> Running()
     {
         var list = new List<(int, long)>();
-        foreach (var p in Process.GetProcessesByName("LegionOverlay"))
+        foreach (var p in Process.GetProcessesByName("SunyxOverlay"))
             using (p) { try { list.Add((p.Id, p.WorkingSet64)); } catch { /* exited */ } }
         return list;
     }
@@ -124,8 +125,8 @@ static class OverlayApi
         return ms.ToArray();
     }
 
-    // Copies the overlay out of Legion Hub to its own folder. Returns true when that copy changed.
-    static bool Install()
+    // Copies the overlay out of Sunyx to its own folder. Returns true when that copy changed.
+    internal static bool Install()
     {
         var src = BundledBytes() ?? throw new Bad(@"The overlay program is missing from this copy of Sunyx. Build it with overlay\build.cmd.");
         try
@@ -134,7 +135,7 @@ static class OverlayApi
         }
         catch { /* unreadable: replace it */ }
         Directory.CreateDirectory(HOME);
-        foreach (var f in Directory.GetFiles(HOME, "LegionOverlay.exe.old*"))
+        foreach (var f in Directory.GetFiles(HOME, "SunyxOverlay.exe.old*"))
             try { File.Delete(f); } catch { /* still running */ }
         // A running copy keeps its file locked, but the file can still be moved out of the way.
         if (File.Exists(EXE)) File.Move(EXE, $"{EXE}.old-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}");
@@ -181,13 +182,13 @@ static class OverlayApi
     // A copy of the bundled overlay in a temporary file, for the length of fn.
     static async Task<T> Bundle<T>(Func<string, Task<T>> fn)
     {
-        var f = Path.Combine(Path.GetTempPath(), $"legion-overlay-{Environment.ProcessId}-{Guid.NewGuid():N}.exe");
+        var f = Path.Combine(Path.GetTempPath(), $"sunyx-overlay-{Environment.ProcessId}-{Guid.NewGuid():N}.exe");
         File.WriteAllBytes(f, BundledBytes() ?? throw new Bad("The overlay program is missing from this copy of Sunyx."));
         try { return await fn(f); }
         finally { try { File.Delete(f); } catch { /* still closing */ } }
     }
 
-    // admin: start it elevated (one Windows prompt), which FPS needs unless Legion Hub itself is elevated.
+    // admin: start it elevated (one Windows prompt), which FPS needs unless Sunyx itself is elevated.
     static async Task<JsonObject> Start(bool admin, bool restart)
     {
         bool changed = Install();
@@ -205,7 +206,7 @@ static class OverlayApi
         }
         else
         {
-            // Started by an elevated Legion Hub it is elevated too.
+            // Started by an elevated Sunyx it is elevated too.
             Process.Start(new ProcessStartInfo(EXE) { UseShellExecute = true, WorkingDirectory = HOME })?.Dispose();
         }
         for (int i = 0; i < 40; i++)
@@ -230,7 +231,7 @@ static class OverlayApi
 
     static string XmlEsc(string s) => s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
 
-    static string TaskXml()
+    internal static string TaskXml()
     {
         var user = XmlEsc($"{Environment.GetEnvironmentVariable("USERDOMAIN") ?? Environment.MachineName}\\{Environment.UserName}");
         // A task's defaults would keep it from starting on battery and stop it after three days.
@@ -284,7 +285,7 @@ static class OverlayApi
             double n = a.Num("zoom");
             double z = Math.Min(4, Math.Max(0.5, double.IsNaN(n) || n == 0 ? 1 : n));
             if (!Bundled) throw new Bad("The overlay program is missing from this copy of Sunyx.");
-            var file = Path.Combine(Path.GetTempPath(), $"legion-overlay-preview-{Environment.ProcessId}-{Interlocked.Increment(ref previews)}.png");
+            var file = Path.Combine(Path.GetTempPath(), $"sunyx-overlay-preview-{Environment.ProcessId}-{Interlocked.Increment(ref previews)}.png");
             try
             {
                 await Bundle(async exe => await Ps.Exec(15000, exe, "--snapshot", file, "--demo", "--zoom", z.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)));
@@ -304,7 +305,7 @@ static class OverlayApi
             Install();
             if (HubAdmin)
             {
-                var file = Path.Combine(Path.GetTempPath(), $"legion-overlay-task-{Environment.ProcessId}.xml");
+                var file = Path.Combine(Path.GetTempPath(), $"sunyx-overlay-task-{Environment.ProcessId}.xml");
                 File.WriteAllText(file, TaskXml(), new UnicodeEncoding(false, true));   // UTF-16 with its byte-order mark
                 try { await Ps.Exec("schtasks", "/create", "/tn", TASK, "/xml", file, "/f"); }
                 finally { File.Delete(file); }

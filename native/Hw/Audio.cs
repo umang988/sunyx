@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // What is plugged into the laptop's headphone jack, as the sound driver reports it. Anything on the jack
 // is analog, so Windows cannot say what it is: only that the jack is in use, and what the driver calls the

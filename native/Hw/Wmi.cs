@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Management;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // WMI from inside the process. The Electron app reached the same classes by starting PowerShell
 // for every reading; here a connection per namespace is opened once and kept.

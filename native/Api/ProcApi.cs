@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Processes page and the two file actions other pages share (proc.* and shell.* in
 // src/handlers.js). The list is polled every 3 s, so it is read in-process instead of through

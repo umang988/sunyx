@@ -3,7 +3,7 @@ using System.IO.Enumeration;
 using System.Text.Json.Nodes;
 using System.Windows;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The Storage page (storage.* in src/handlers.js). The junk scan and clean keep the Electron app's
 // PowerShell word for word, since they delete things; the folder scans are read in-process, which is

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // The calls the page makes through window.lh.call(name, args), by name. Same names, same
 // arguments and same answers as the Electron backend (src/handlers.js and the files it pulls in),

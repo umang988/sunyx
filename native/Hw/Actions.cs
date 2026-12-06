@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using LegionHub.Core;
+using Sunyx.Core;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // Things the user starts from buttons: Windows tools, maintenance consoles and session actions.
 static class Actions

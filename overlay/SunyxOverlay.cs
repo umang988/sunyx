@@ -1,8 +1,7 @@
-// Sunyx Overlay (LegionOverlay.exe; Legion Overlay until 2026-12-06): a small click-through stats panel that sits on top of games.
+// Sunyx Overlay (SunyxOverlay.exe): a small click-through stats panel that sits on top of games.
 //
-// It is its own little program on purpose. Legion Hub (Electron) costs hundreds of MB while it is
-// open; this costs a few tens, so Legion Hub only starts it and writes its settings file and can
-// then be closed while playing.
+// It is its own little program on purpose. It costs a few tens of MB, so Sunyx only starts it and
+// writes its settings file, and can then be closed while playing.
 //
 // FPS is read from Windows' own frame events (ETW). Nothing is injected into the game, so it is
 // safe with anti-cheat. Listening to those events needs administrator rights (or membership of the
@@ -32,13 +31,13 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
 
-namespace LegionOverlay
+namespace SunyxOverlay
 {
     // ------------------------------------------------------------------ program
     static class Program
     {
-        public const string WindowTitle = "LegionOverlayWindow";
-        public static readonly uint QuitMessage = Native.RegisterWindowMessage("LegionOverlay.Quit");
+        public const string WindowTitle = "SunyxOverlayWindow";
+        public static readonly uint QuitMessage = Native.RegisterWindowMessage("SunyxOverlay.Quit");
 
         public static bool IsAdmin()
         {
@@ -64,7 +63,7 @@ namespace LegionOverlay
             try
             {
                 // A copy that is restarting itself as administrator needs a moment to leave.
-                single = new Mutex(false, "Local\\LegionOverlay.Single");
+                single = new Mutex(false, "Local\\SunyxOverlay.Single");
                 bool mine;
                 try { mine = single.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; }
                 if (!mine) return 2;
@@ -87,7 +86,7 @@ namespace LegionOverlay
         }
 
         // --snapshot <file.png> [--demo] [--zoom N]: draws the panel once with the saved settings.
-        // --demo, for the preview inside Legion Hub, shows typical in-game figures straight away
+        // --demo, for the preview inside Sunyx, shows typical in-game figures straight away
         // (only the card's name and memory size are real); without it the current readings are used.
         static int SnapshotTo(string[] args)
         {
@@ -179,13 +178,13 @@ namespace LegionOverlay
 
     static class Paths
     {
-        // LEGION_OVERLAY_DIR lets a test run keep its settings away from the real ones.
+        // SUNYX_OVERLAY_DIR lets a test run keep its settings away from the real ones.
         public static string Dir
         {
             get
             {
-                string d = Environment.GetEnvironmentVariable("LEGION_OVERLAY_DIR");
-                return string.IsNullOrEmpty(d) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LegionOverlay") : d;
+                string d = Environment.GetEnvironmentVariable("SUNYX_OVERLAY_DIR");
+                return string.IsNullOrEmpty(d) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SunyxOverlay") : d;
             }
         }
         public static string Config { get { return Path.Combine(Dir, "config.ini"); } }
@@ -193,7 +192,7 @@ namespace LegionOverlay
     }
 
     // ----------------------------------------------------------------- settings
-    // A plain key=value file, written by Legion Hub and by the tray menu here. src/overlay.js keeps the same list.
+    // A plain key=value file, written by Sunyx and by the tray menu here. native/Api/OverlayApi.cs keeps the same list.
     sealed class Config
     {
         public static readonly string[] Flags = { "enabled", "fps", "low", "gpu", "vram", "power", "cpu", "ram", "fans", "clock", "name" };
@@ -606,7 +605,7 @@ namespace LegionOverlay
     // which program, when. The times of the watched program's frames give FPS and the 1% low.
     sealed class FrameTrace
     {
-        const string Session = "LegionOverlayTrace";
+        const string Session = "SunyxOverlayTrace";
         const int ProvDxgi = unchecked((int)0xCA11C036), ProvD3d9 = 0x783ACA0A, ProvKernel = unchecked((int)0x802EC45A);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern uint StartTraceW(out ulong handle, string name, IntPtr properties);
@@ -1024,7 +1023,7 @@ namespace LegionOverlay
             return bmp;
         }
 
-        // Tray icon: three rising bars on a dark tile, so it is not mistaken for Legion Hub's own icon.
+        // Tray icon: three rising bars on a dark tile, so it is not mistaken for Sunyx's own icon.
         public static Icon TrayIcon()
         {
             using (Bitmap b = new Bitmap(32, 32, PixelFormat.Format32bppArgb))
@@ -1161,7 +1160,7 @@ namespace LegionOverlay
             base.ExitThreadCore();
         }
 
-        // What Legion Hub reads to show how this copy is doing.
+        // What Sunyx reads to show how this copy is doing.
         void WriteStatus()
         {
             try
@@ -1310,7 +1309,7 @@ namespace LegionOverlay
             }
             m.MenuItems.Add(readings);
             m.MenuItems.Add("-");
-            // Starting with Windows is set in Legion Hub, which can also make it start with administrator rights.
+            // Starting with Windows is set in Sunyx, which can also make it start with administrator rights.
             if (!admin) m.MenuItems.Add(new MenuItem(snap.FpsState == "ok" ? "Restart as administrator (adds CPU temperature)" : "Restart as administrator (needed for FPS)", delegate { RestartAsAdmin(); }));
             m.MenuItems.Add(new MenuItem("Exit", delegate { ExitThread(); }));
         }

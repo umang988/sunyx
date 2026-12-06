@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // PowerShell and other programs, for the few things that are asked for once in a while (a device
 // list, the battery report) where the Electron app's own script is kept word for word.

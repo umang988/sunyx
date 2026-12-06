@@ -1,8 +1,8 @@
 using System.Net.NetworkInformation;
 using System.Text.Json.Nodes;
-using LegionHub.Hw;
+using Sunyx.Hw;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Live load, battery, drives and the hardware list (sys.* in src/handlers.js). These are polled
 // every few seconds, so they are read in-process: no PowerShell, no nvidia-smi.

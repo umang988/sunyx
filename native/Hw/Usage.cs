@@ -1,9 +1,9 @@
 using System.IO;
 using System.Runtime.InteropServices;
-using LegionHub.Core;
+using Sunyx.Core;
 using Microsoft.Win32;
 
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // Live load figures for the dashboard.
 //   Live()  processor (per logical core), memory, uptime: cheap kernel calls, polled every 1.5 s

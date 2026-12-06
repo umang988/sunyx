@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace LegionHub.Core;
+namespace Sunyx.Core;
 
 // Electron's safeStorage, file for file: what the Electron app encrypted opens here and the other way
 // round. Chromium keeps a random AES-256 key in "Local State" beside the data, itself encrypted with

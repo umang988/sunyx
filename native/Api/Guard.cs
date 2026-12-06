@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using LegionHub.Core;
+using Sunyx.Core;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // What is sensitive, and how sensitive: src/guard.js, rule for rule. Every list the page shows is
 // tagged from here, and every change is checked here again before it runs, so the page cannot be

@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 
-namespace LegionHub.Core;
+namespace Sunyx.Core;
 
 // The notification-area icon, through Shell_NotifyIcon directly. Windows Forms' NotifyIcon would do
 // the same but loads Windows Forms and GDI+ into the process for it. The menu is a WPF ContextMenu
@@ -56,7 +56,7 @@ sealed class Tray : IDisposable
         this.tip = tip;
         // A hidden top-level window, not a message-only one: only top-level windows hear
         // "TaskbarCreated", which says Explorer restarted and the icon must be added again.
-        src = new HwndSource(new HwndSourceParameters("LegionHubTray") { WindowStyle = 0, Width = 0, Height = 0 });
+        src = new HwndSource(new HwndSourceParameters("SunyxTray") { WindowStyle = 0, Width = 0, Height = 0 });
         src.AddHook(Hook);
         taskbarCreated = RegisterWindowMessage("TaskbarCreated");
         icon = LoadIcon();

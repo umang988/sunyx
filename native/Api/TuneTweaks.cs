@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Privacy and Windows tweaks (tune.tweaks, tune.setTweak): switches for settings Windows hides in
 // the registry or has no switch for at all. Each is either a set of registry values, written when

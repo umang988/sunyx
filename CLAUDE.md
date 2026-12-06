@@ -4,15 +4,23 @@ A laptop manager for this Lenovo Legion Pro 7 16IAX10H. It covers monitoring, po
 
 ## Named Sunyx (renamed from Legion Hub on 2026-12-06)
 
-The app was called Legion Hub until 2026-12-06. The user chose the name **Sunyx** and the power-button logo kept in `brand/`.
+The app was called Legion Hub until 2026-12-06. The user chose the name **Sunyx** and the power-button logo kept in `brand/`. The same day the user asked for the old name to go from the code too, so everything is now named Sunyx:
 
-- Everything the user sees says Sunyx: the window and tray, the pages, the exe (`Desktop\Sunyx.exe`), its file details, the overlay's tray tip and messages.
-- These keep the old name **on purpose**, so data and settings carry over. Don't rename them:
-  - the data folder `%APPDATA%\Legion Hub` and the cache `%LOCALAPPDATA%\LegionHub\WebView2`;
-  - the project, assembly and namespace `LegionHub` (so `native\publish\LegionHub.exe`), the mutex `Local\LegionHub.Native`, and the `legionhub.local` page host;
-  - the overlay's `LegionOverlay.exe`, its scheduled task, folders and mutex, and the vault backup extension `.lhvault`.
-- "Legion" in the hardware views (the lid wordmark, the logo key, firmware names) is the laptop's, not the app's.
-- On start, `Autostart.Migrate()` moves a start-with-Windows entry named `Legion Hub` to `Sunyx`.
+- what the user sees: the window and tray, the pages, the exe (`Desktop\Sunyx.exe`), its file details, the overlay's tray tip and messages;
+- the project, assembly and namespace `Sunyx` (`native\Sunyx.csproj`, so `native\publish\Sunyx.exe`), the mutex `Local\Sunyx`, and the `sunyx.local` page host;
+- the folders: data in `%APPDATA%\Sunyx`, the page cache in `%LOCALAPPDATA%\Sunyx\WebView2`;
+- the overlay: `overlay\SunyxOverlay.cs` builds `SunyxOverlay.exe`, kept in `%LOCALAPPDATA%\Programs\SunyxOverlay` with its settings in `%APPDATA%\SunyxOverlay`; its Run entry, scheduled task and mutex are named `SunyxOverlay`; vault backups end in `.sunyxvault`.
+
+**`native/Core/Upgrade.cs` is the only place that knows the old names.** On the first start of a renamed copy it moves `%APPDATA%\Legion Hub`, `%LOCALAPPDATA%\LegionHub`, the overlay's `LegionOverlay` folders, its Run entry and its scheduled task to the new names.
+- It never splits the data: if a file is in use, it keeps using the old folder and tries again on the next start.
+- It refuses to start while a copy from before the rename is running, because that copy holds the old lock `Local\LegionHub.Native`, not the new one.
+- Once the user's copy has moved over, `Upgrade.cs` and its calls in `App.xaml.cs` and `Core.cs` can be removed.
+
+Two old values stay **on purpose**:
+- the vault's internal format marker `legion-hub-vault`, which is authenticated with the encrypted data (changing it would make existing vaults unreadable);
+- `.lhvault` in the import and restore file dialogs, so backups made before the rename still open.
+
+"Legion" in the hardware views (the lid wordmark, the logo key, firmware names, `Hw/Legion.cs`) is the laptop's, not the app's.
 
 ## The Electron app is gone (removed 2026-12-06)
 
@@ -24,21 +32,20 @@ Legion Hub started as an Electron app. On 2026-12-05 and 06 it was ported to `na
 
 The removed Electron source was never in git: it is only in the Recycle Bin.
 
+- Don't recreate Electron files, run `npm`, or look for `src/`, `main.js` or `rebuild.cmd`. Nothing in the build uses Node.
+- Comments in `native/` that cite `src/*.js` or "the Electron app" are history only: the C# is now the only backend.
+
 ## Git
 
 Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang988/sunyx (branch `main`). `.gitignore` keeps the build output (`native/bin`, `obj`, `publish`, `overlay/bin`) out of it.
-
-- Don't recreate Electron files, run `npm`, or look for `src/`, `main.js` or `rebuild.cmd`. Nothing in the build uses Node.
-- Comments in `native/` that cite `src/*.js` or "the Electron app" are history only: the C# is now the only backend.
-- `Legion Hub (new).exe` was the native app's temporary name while both apps existed. It was then `Legion Hub.exe`, and is now `Sunyx.exe`: the build moves either old name off the desktop.
 
 ## Layout
 
 | Folder | What it is |
 |---|---|
 | `native/` | The app. `Api/*.cs` answers the page: `lh.call(name, args)` reaches `Api.Call`. `Core/` holds paths, settings, autostart and the crypto (`SafeStorage.cs`, `Scrypt.cs`), `Hw/` holds WMI and the Windows tools, and `Web/Host.cs` serves the page. |
-| `renderer/` | The UI: HTML, CSS and JS, including the CSS-3D views (dashboard laptop, power deck, network bench, devices desk, lighting studio). It is **built into the exe** and served at `https://legionhub.local/`. `native/Web/bridge.js` gives it `window.lh`. |
-| `overlay/` | `LegionOverlay.cs`, the game overlay. It is a separate small exe, compiled with Windows' own `csc.exe` and built into the app. |
+| `renderer/` | The UI: HTML, CSS and JS, including the CSS-3D views (dashboard laptop, power deck, network bench, devices desk, lighting studio). It is **built into the exe** and served at `https://sunyx.local/`. `native/Web/bridge.js` gives it `window.lh`. |
+| `overlay/` | `SunyxOverlay.cs`, the game overlay. It is a separate small exe, compiled with Windows' own `csc.exe` and built into the app. |
 | `brand/` | The Sunyx brand kit: logo, mark, app icon, colours, font and the `BrandKit.cs` that draws them (see its README). `native/Assets/app.ico` and `renderer/logo.png` are copied from `brand/app-icon/`. |
 
 ## Build
@@ -52,19 +59,19 @@ Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang98
 
 ## Data: never lose it
 
-- The data folder is `%APPDATA%\Legion Hub`, the folder the Electron app used. It keeps that name after the rename to Sunyx. It holds `settings.json`, `vault.json` (the password vault), `text-tools.bin` and `clips/`.
+- The data folder is `%APPDATA%\Sunyx`. Until the user's copy first runs a build from after the rename, it is still `%APPDATA%\Legion Hub` (see `Upgrade.cs` above). It holds `settings.json`, `vault.json` (the password vault), `text-tools.bin` and `clips/`.
 - **`Local State` in that folder holds the key that decrypts `text-tools.bin` and `clips/`.** Never delete it, even though Electron created it. The other Chromium-style folders there (Cache, GPUCache and so on) are leftovers and harmless.
-- The page engine's own cache is in `%LOCALAPPDATA%\LegionHub\WebView2`.
+- The page engine's own cache is in `%LOCALAPPDATA%\Sunyx\WebView2`.
 - Never point `--profile` or `--selftest` at the real data folder: tests use a scratch folder.
 
 ## Testing
 
 - `--profile <scratch dir>`: own data folder. It also skips the single-instance lock, so a test copy can run next to the user's.
 - `--shots <dir> [--pages a,b] [--wait ms] [--warm ms] [--width px] [--eval @file.js]`: renders the pages off-screen to PNG files, plus `stats.txt`. Launch it with `Start-Process -PassThru` and `WaitForExit`.
-- `--selftest --profile <dir>`: checks the crypto and data formats against scratch files.
+- `--selftest --profile <dir>`: checks the crypto and data formats against scratch files, and the folder moves in `Upgrade.cs` on scratch folders. Its vault checks need a test vault in `<dir>`: without one it stops at `vault.list`.
 - `--devtools`: enables F12. `--hidden`: used by start-with-Windows; the app then stays in the tray if the "start minimized" setting is on.
 - Shots and selftest never start the keyboard hook or the clipboard watcher.
 - **The backend really ends processes, stops services, deletes files and uninstalls apps.**
   - Never call those handlers on real system targets in a test. Fake the answers in an `--eval` script instead: replace `chrome.webview.postMessage` and answer with `chrome.webview.dispatchEvent(new MessageEvent('message', {data:{id, ok:true, data}}))`.
   - Never type into or read the user's real windows or clipboard.
-  - Overlay tests set `LEGION_OVERLAY_DIR` to a scratch folder.
+  - Overlay tests set `SUNYX_OVERLAY_DIR` to a scratch folder.

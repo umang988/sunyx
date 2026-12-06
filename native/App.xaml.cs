@@ -3,15 +3,15 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using LegionHub.Core;
-using LegionHub.Hw;
+using Sunyx.Core;
+using Sunyx.Hw;
 
-namespace LegionHub;
+namespace Sunyx;
 
 // Start-up: one copy per user session, settings, the tray icon and the battery alerts.
 // Command line:
 //   --hidden          launched at sign-in: stay in the tray if the user asked for that
-//   --profile <dir>   keep settings and data in <dir> instead of %APPDATA%\Legion Hub (tests)
+//   --profile <dir>   keep settings and data in <dir> instead of %APPDATA%\Sunyx (tests)
 //   --shots <dir>     render pages to PNG files in <dir> off-screen, then exit (see Shots.cs)
 //   --devtools        allow the page's developer tools (F12 is off otherwise)
 //   --selftest        with --profile: check the encrypted data files against the Electron app's (SelfTest.cs)
@@ -23,8 +23,8 @@ public partial class App : Application
     internal static Options Options { get; private set; } = new(Array.Empty<string>());
     public const string Version = "2.0.0";
 
-    const string MutexName = @"Local\LegionHub.Native";
-    const string ShowName = @"Local\LegionHub.Native.Show";
+    const string MutexName = @"Local\Sunyx";
+    const string ShowName = @"Local\Sunyx.Show";
     static Mutex single;
     static EventWaitHandle showSignal;
     static RegisteredWaitHandle showWait;
@@ -36,17 +36,30 @@ public partial class App : Application
         // The window's own drawing is next to nothing (the page has its own engine), so WPF draws on the
         // CPU and does not load the graphics drivers into this process, which would cost ~70 MB.
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
-        Paths.Init(args.Profile);
         if (args.SelfTest)
         {
             // Only ever on a scratch folder: it reads and writes the data files there.
             if (args.Profile == null) { Shutdown(); return; }
+            Paths.Init(args.Profile, false);
             Settings.Load();
             Api.ClipApi.AgentAllowed = false;
             _ = SelfTest.Run();
             return;
         }
-        if (args.Shots == null && !TakeSingleInstance()) { Shutdown(); return; }
+        if (args.Shots == null)
+        {
+            if (!TakeSingleInstance()) { Shutdown(); return; }
+            // A copy from before the rename does not see this one's lock. It must be quit first, so the
+            // two never share the data folder while it moves.
+            if (args.Profile == null && Upgrade.OldCopyRunning())
+            {
+                MessageBox.Show("An earlier version of Sunyx is still running.\n\nQuit it from its tray icon, then open Sunyx again.", "Sunyx", MessageBoxButton.OK, MessageBoxImage.Information);
+                ReleaseSingleInstance();
+                Shutdown();
+                return;
+            }
+        }
+        Paths.Init(args.Profile, args.Shots == null);
 
         Settings.Load();
         IsAdmin = Admin.Check();
@@ -57,8 +70,8 @@ public partial class App : Application
         // The test mode never reads the real clipboard or keyboard.
         if (args.Shots != null) { Api.ClipApi.AgentAllowed = false; _ = Shots.Run(main, args); return; }
 
-        // The app was called Legion Hub: a start-with-Windows entry under that name moves to this exe.
-        if (args.Profile == null) Autostart.Migrate();
+        // The game overlay's folders and start-with-Windows entry, from before the rename.
+        if (args.Profile == null) Upgrade.Overlay(IsAdmin);
 
         // Clipboard history, text shortcuts and the fill shortcut work whether or not the window is open.
         Api.ClipApi.Start();

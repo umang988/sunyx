@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace LegionHub.Core;
+namespace Sunyx.Core;
 
 // Windows calls used across the app. Each replaces something the Electron app started a
 // PowerShell or helper process for.

@@ -1,4 +1,4 @@
-namespace LegionHub.Hw;
+namespace Sunyx.Hw;
 
 // Hardware and Windows details for the System info page (and the model name in the sidebar).
 sealed class SysInfo

@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml;
 
-namespace LegionHub.Api;
+namespace Sunyx.Api;
 
 // Preinstalled Store apps (tune.apps, tune.appRemove): what each one is, and whether it is safe to
 // remove. Apps not in the list below are shown as "other" when they come from Microsoft Store, and
