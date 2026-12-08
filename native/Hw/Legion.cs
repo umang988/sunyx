@@ -67,6 +67,17 @@ static class Legion
         }
     }
 
+    // Only the readings that change by the second: temperatures, thermal mode and fans, without the lights.
+    // Sunyx Remote (remote/Controls.cs) reads these every few seconds.
+    public static Status Quick()
+    {
+        lock (gate)
+        {
+            zone ??= First("LENOVO_GAMEZONE_DATA") ?? throw new InvalidOperationException("This laptop has no Lenovo Legion firmware interface");
+            return new Status { FanMode = M("GetSmartFanMode"), CpuTemp = Temp("GetCPUTemp", 0x05040000), GpuTemp = Temp("GetGPUTemp", 0x05050000), Fans = Fans() };
+        }
+    }
+
     // One of the Set... methods. The caller has checked the method and the value.
     public static void Set(string method, uint value)
     {

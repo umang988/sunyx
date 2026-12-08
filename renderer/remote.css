@@ -1,0 +1,33 @@
+/* Remote control page (renderer/remote.js) */
+.rm-state { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+.rm-why { line-height: 1.5; margin-top: 8px; }
+.rm-err { color: var(--warn); }
+.rm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 2px; }
+.rm-kv { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rm-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* The pairing code: big digits in two groups of three, the way it is read out. */
+.rm-code { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; margin: 4px 0 6px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; position: relative; overflow: hidden; }
+.rm-code::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rgb, linear-gradient(90deg, #ff285a, #ffbe28, #28ff8c, #28beff, #9650ff)); }
+.rm-digits { font: 600 44px/1 var(--display); letter-spacing: 6px; font-variant-numeric: tabular-nums; user-select: text; display: flex; align-items: center; }
+.rm-digits span { display: inline-block; width: 14px; }
+.rm-codeside { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.rm-steps { margin: 10px 0 4px; padding-left: 20px; line-height: 1.6; font-size: 13px; }
+.rm-steps li { margin: 4px 0; }
+.rm-steps code { font: 12.5px Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; user-select: text; }
+
+.rm-phones { display: flex; flex-direction: column; }
+.rm-phone { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rm-phone:first-child { border-top: 0; }
+.rm-phone > svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rm-who { flex: 1; min-width: 0; }
+.rm-who b { display: block; font-weight: 600; }
+.rm-who small { display: block; color: var(--dim); font-size: 12px; margin-top: 1px; }
+
+.rm-check { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+.rm-why + .rm-check { margin-top: 10px; }
+.rm-check .pill { justify-self: start; margin-top: 1px; }
+.rm-check .sub { margin-top: 2px; }
+.rm-inline { margin-top: 8px; }
+.rm-short { align-self: start; }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunyx Remote for Android. phone\build.cmd builds it without Gradle. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.sunyx.remote">
+
+    <!-- The laptop page and pairing (HTTPS), finding laptops and waking them (UDP broadcast). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="Sunyx Remote"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/App"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

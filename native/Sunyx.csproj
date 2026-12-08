@@ -50,6 +50,8 @@
     <EmbeddedResource Include="Web\bridge.js" LogicalName="bridge.js" />
     <!-- The game overlay (overlay/), copied out to its own folder when it is first started. -->
     <EmbeddedResource Include="..\overlay\bin\SunyxOverlay.exe" LogicalName="overlay/SunyxOverlay.exe" Condition="Exists('..\overlay\bin\SunyxOverlay.exe')" />
+    <!-- Remote control from a phone (remote/): installed as a Windows service from the Remote page. It carries the phone app (phone/). -->
+    <EmbeddedResource Include="..\remote\bin\publish\SunyxRemote.exe" LogicalName="remote/SunyxRemote.exe" Condition="Exists('..\remote\bin\publish\SunyxRemote.exe')" />
   </ItemGroup>
 
 </Project>

@@ -17,7 +17,7 @@ namespace Sunyx;
 //   --eval js       script run in the page after each page is shown (for measurements)
 static class Shots
 {
-    static readonly string[] All = { "dashboard", "power", "overlay", "processes", "startup", "storage", "network", "devices", "lighting",
+    static readonly string[] All = { "dashboard", "power", "overlay", "processes", "startup", "storage", "network", "remote", "devices", "lighting",
         "clipboard", "shortcuts", "apps", "services", "passwords", "system", "tools", "settings" };
 
     public static async Task Run(MainWindow w, Options a)

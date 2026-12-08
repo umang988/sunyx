@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sunyx Remote: the part of Sunyx that a paired phone talks to. One small exe with three modes (Program.cs):
+         service   the Windows service (LocalSystem). It keeps the agent running in the session at the screen.
+         agent     started by the service in that session, also as SYSTEM, so it can see and use the sign-in
+                   and lock screens too. It serves the phone page over HTTPS, streams the screen, types and clicks.
+         console   a test copy that runs as the user, with its own data folder, a fake screen and no real actions.
+       Sunyx carries this exe inside it and installs it to Program Files when the user turns remote control on
+       (native/Api/RemoteApi.cs). native\build.cmd builds it. Framework-dependent: the .NET 10 runtime is installed for
+       all users, which the service needs. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- System.Drawing (GDI+) encodes the screen as JPEG. Nothing else of Windows Forms is used. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>SunyxRemote</AssemblyName>
+    <RootNamespace>Sunyx.Remote</RootNamespace>
+    <Product>Sunyx Remote</Product>
+    <AssemblyTitle>Sunyx Remote</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\native\Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <DebugType>embedded</DebugType>
+    <!-- No Windows Forms windows here: the manifest's DPI setting is the one that counts. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <!-- As in Sunyx (a WPF project): the shared Hw files are written without it. -->
+    <Using Remove="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- The readings come from the same code as Sunyx's own pages. -->
+  <ItemGroup>
+    <Compile Include="..\native\Hw\Wmi.cs" Link="Shared\Wmi.cs" />
+    <Compile Include="..\native\Hw\Legion.cs" Link="Shared\Legion.cs" />
+    <Compile Include="..\native\Hw\Gpu.cs" Link="Shared\Gpu.cs" />
+    <Compile Include="..\native\Hw\Usage.cs" Link="Shared\Usage.cs" />
+    <Compile Include="..\native\Core\Native.cs" Link="Shared\Native.cs" />
+  </ItemGroup>
+
+  <!-- The phone page (web/), the logo, and the Android app the page offers for download (phone/, built by phone\build.cmd). -->
+  <ItemGroup>
+    <EmbeddedResource Include="web\**\*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\renderer\logo.png" LogicalName="web/logo.png" />
+    <EmbeddedResource Include="..\brand\fonts\SpaceGrotesk-SemiBold.ttf" LogicalName="web/font.ttf" />
+    <EmbeddedResource Include="..\phone\bin\SunyxRemote.apk" LogicalName="app.apk" Condition="Exists('..\phone\bin\SunyxRemote.apk')" />
+  </ItemGroup>
+
+</Project>

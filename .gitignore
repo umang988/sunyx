@@ -2,6 +2,10 @@ overlay/bin/
 native/bin/
 native/obj/
 native/publish/
+remote/bin/
+remote/obj/
+phone/bin/
+phone/obj/
 .vs/
 *.user
 *.suo

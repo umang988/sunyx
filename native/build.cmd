@@ -14,6 +14,14 @@ echo Building the game overlay...
 call "..\overlay\build.cmd"
 if errorlevel 1 goto :failed
 
+rem Remote control from a phone: the Android app goes inside Sunyx Remote, and Sunyx Remote inside Sunyx.
+echo Building the phone app...
+call "..\phone\build.cmd"
+if errorlevel 1 goto :failed
+echo Building Sunyx Remote...
+"%DOTNET%" publish "..\remote\SunyxRemote.csproj" -c Release -o "..\remote\bin\publish"
+if errorlevel 1 goto :failed
+
 echo Building...
 "%DOTNET%" publish -c Release -o publish
 if errorlevel 1 goto :failed

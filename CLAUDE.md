@@ -1,6 +1,6 @@
 # Sunyx
 
-A laptop manager for this Lenovo Legion Pro 7 16IAX10H. It covers monitoring, power modes, cleanup, startup apps, services, network, devices, keyboard lighting, clipboard history, text shortcuts, a password vault and a game overlay. It is **one app**: a C# / .NET 10 WPF window that hosts WebView2.
+A laptop manager for this Lenovo Legion Pro 7 16IAX10H. It covers monitoring, power modes, cleanup, startup apps, services, network, devices, keyboard lighting, clipboard history, text shortcuts, a password vault, a game overlay and remote control from a phone. It is **one app**: a C# / .NET 10 WPF window that hosts WebView2. The overlay and the remote control are small helper programs built into it.
 
 ## Named Sunyx (renamed from Legion Hub on 2026-12-06)
 
@@ -46,12 +46,14 @@ Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang98
 | `native/` | The app. `Api/*.cs` answers the page: `lh.call(name, args)` reaches `Api.Call`. `Core/` holds paths, settings, autostart and the crypto (`SafeStorage.cs`, `Scrypt.cs`), `Hw/` holds WMI and the Windows tools, and `Web/Host.cs` serves the page. |
 | `renderer/` | The UI: HTML, CSS and JS, including the CSS-3D views (dashboard laptop, power deck, network bench, devices desk, lighting studio). It is **built into the exe** and served at `https://sunyx.local/`. `native/Web/bridge.js` gives it `window.lh`. |
 | `overlay/` | `SunyxOverlay.cs`, the game overlay. It is a separate small exe, compiled with Windows' own `csc.exe` and built into the app. |
+| `remote/` | Sunyx Remote (`SunyxRemote.exe`), remote control from a phone, built into the app. The **Remote control** page (`renderer/remote.js`, `native/Api/RemoteApi.cs`) installs it as the Windows service `SunyxRemote` (LocalSystem, in `%ProgramFiles%\Sunyx\Remote`). The service starts an agent as SYSTEM in the console session, which streams the screen, takes input (also at the sign-in and lock screens) and runs the phone's controls (`Controls.cs` is the whole list). It uses HTTPS and a WebSocket on port 47860 (a self-signed certificate that the app pins), discovery on UDP 47861, and the pipe `SunyxRemote` for Sunyx (administrators only, so pairing needs an elevated Sunyx). `web/` is the page a phone shows. |
+| `phone/` | The Sunyx Remote Android app (`app.sunyx.remote`): a WebView with the laptop list, pairing and wake-on-LAN (`assets/`, `MainActivity.java`). `phone\build.cmd` builds it without Gradle, from the Android SDK and a JDK. The APK is built into `SunyxRemote.exe`, which offers it at `/app.apk`. |
 | `brand/` | The Sunyx brand kit: logo, mark, app icon, colours, font and the `BrandKit.cs` that draws them (see its README). `native/Assets/app.ico` and `renderer/logo.png` are copied from `brand/app-icon/`. |
 
 ## Build
 
 - `native\build.cmd` (add `q` to skip the pause). From the PowerShell tool: `& cmd.exe /c '"c:\@projects\legion\native\build.cmd" q'`.
-  - It builds the overlay, publishes the app and copies it to **`Desktop\Sunyx.exe`**.
+  - It builds the overlay, the phone app (skipped, keeping the last APK, without the Android SDK) and Sunyx Remote, publishes the app and copies it to **`Desktop\Sunyx.exe`**. Publishing Sunyx Remote fails while a test copy runs from `remote\bin\publish`.
   - This works while the user's copy is running: the running exe is moved aside to `%TEMP%`.
 - The .NET SDK is at `%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe`. It is not on PATH.
 - The user runs the desktop exe. After any change in `native/`, `renderer/` or `overlay/`, rebuild, then tell them to quit from the tray icon and reopen. **Never close their running copy yourself.**
@@ -62,6 +64,7 @@ Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang98
 - The data folder is `%APPDATA%\Sunyx`. Until the user's copy first runs a build from after the rename, it is still `%APPDATA%\Legion Hub` (see `Upgrade.cs` above). It holds `settings.json`, `vault.json` (the password vault), `text-tools.bin` and `clips/`.
 - **`Local State` in that folder holds the key that decrypts `text-tools.bin` and `clips/`.** Never delete it, even though Electron created it. The other Chromium-style folders there (Cache, GPUCache and so on) are leftovers and harmless.
 - The page engine's own cache is in `%LOCALAPPDATA%\Sunyx\WebView2`.
+- Sunyx Remote keeps the paired phones (only hashes of their tokens) and its certificate in `%ProgramData%\SunyxRemote`, open to SYSTEM and administrators only. Removing it on the Remote control page deletes that folder, so every phone has to pair again.
 - Never point `--profile` or `--selftest` at the real data folder: tests use a scratch folder.
 
 ## Testing
@@ -75,3 +78,5 @@ Since 2026-12-06 the project is a git repo, pushed to https://github.com/umang98
   - Never call those handlers on real system targets in a test. Fake the answers in an `--eval` script instead: replace `chrome.webview.postMessage` and answer with `chrome.webview.dispatchEvent(new MessageEvent('message', {data:{id, ok:true, data}}))`.
   - Never type into or read the user's real windows or clipboard.
   - Overlay tests set `SUNYX_OVERLAY_DIR` to a scratch folder.
+- **Sunyx Remote test copy:** `remote\bin\publish\SunyxRemote.exe --console --data <scratch> [--port n] [--no-discovery]`. It runs as the user, shows a drawn test screen that lists the input it receives, and only logs power actions. Its pipe is `SunyxRemote-test-<port>`, open to that user; pair a test client with `{"op":"pair"}` there, then `POST /api/pair`. Set `SUNYX_REMOTE_PIPE` to that pipe name and a Sunyx test copy's Remote control page shows the test copy (it then refuses to install or change anything).
+  - Never install the real service or its firewall rules in a test, and never use `--real-screen`, which sends real clicks and keys.

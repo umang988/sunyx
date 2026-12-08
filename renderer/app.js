@@ -684,6 +684,7 @@ const ICON = {
   clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 11h6M9 15h4"/>',
   shortcuts: '<rect x="2.5" y="7" width="9" height="10" rx="2"/><path d="M5.5 14.5 7 10l1.5 4.5M6 13h2"/><path d="M14.5 12H22M19 9l3 3-3 3"/>',
   network: '<path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".8"/>',
+  remote: RM_PHONE,
   apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   services: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
   passwords: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2.5 2.5"/>',
@@ -693,7 +694,7 @@ const ICON = {
 };
 const PAGES = {
   dashboard: ['Dashboard', dashboard], power: ['Power & performance', power], overlay: ['Game overlay', overlayPage], processes: ['Processes', processes], startup: ['Startup apps', startup],
-  storage: ['Storage & cleanup', storage], network: ['Network', network], devices: ['Connected devices', devicesPage], lighting: ['Keyboard lighting', lightingPage], clipboard: ['Clipboard', clipboardPage], shortcuts: ['Text shortcuts', shortcutsPage], apps: ['Apps & updates', apps], services: ['Services', services],
+  storage: ['Storage & cleanup', storage], network: ['Network', network], remote: ['Remote control', remotePage], devices: ['Connected devices', devicesPage], lighting: ['Keyboard lighting', lightingPage], clipboard: ['Clipboard', clipboardPage], shortcuts: ['Text shortcuts', shortcutsPage], apps: ['Apps & updates', apps], services: ['Services', services],
   passwords: ['Passwords', vaultPage], system: ['System info', system], tools: ['Tools & maintenance', toolsPage], settings: ['Settings', settingsPage],
 };
 async function go(id) {

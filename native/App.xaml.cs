@@ -72,6 +72,8 @@ public partial class App : Application
 
         // The game overlay's folders and start-with-Windows entry, from before the rename.
         if (args.Profile == null) Upgrade.Overlay(IsAdmin);
+        // A newer Sunyx Remote inside this build replaces the installed one (it needs administrator rights).
+        if (args.Profile == null) Api.RemoteApi.UpdateInstalled();
 
         // Clipboard history, text shortcuts and the fill shortcut work whether or not the window is open.
         Api.ClipApi.Start();

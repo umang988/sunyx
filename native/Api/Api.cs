@@ -34,6 +34,7 @@ static class Api
         ClipApi.Register();
         VaultApi.Register();
         FillApi.Register();
+        RemoteApi.Register();
     }
 
     // A notice to the app's page that it did not ask for (lh.on there), from any thread.
